@@ -33,7 +33,7 @@
   .box { position: relative; width: 100%; aspect-ratio: var(--ar, 16 / 9); background: #000; border: 1px solid #333; overflow: hidden; }
   .box video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #pv { opacity: 1; }
-  #out { position: absolute; inset: 0; opacity: 1; transition: opacity .2s; }
+  #out { position: absolute; opacity: 1; transition: opacity .2s; }
   #out video { opacity: 0; }
   #pvOut { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
   #out.isPv #pvOut { opacity: 1; }
@@ -49,6 +49,22 @@
   #ptlProg { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #7fe0c4; opacity: .6; border-radius: 3px; pointer-events: none; }
   #ptlHead { position: absolute; top: -3px; bottom: -3px; left: 0; width: 3px; margin-left: -1px; background: #ffd166; pointer-events: none; }
   body.salida #ptl, body.salida #ptlLabel { display: none; }
+  #stage { cursor: move; }
+  #frame { position: absolute; background: #000; }
+  #pvBox { background-color: #fff; background-image: conic-gradient(#bbb 25%, #fff 0 50%, #bbb 0 75%, #fff 0); background-size: 40px 40px; }
+  body:not(.salida) #fmtBox { outline: 2px dashed #7fe0c4; outline-offset: -2px; }
+  .cropH { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #7fe0c4; border: 1px solid #000; border-radius: 2px; display: none; z-index: 7; }
+  .cropH[data-m=c] { background: transparent; border: 2px dashed #7fe0c4; }
+  body.salida .cropH { display: none !important; }
+  #fmtBox { position: absolute; overflow: hidden; background: #000; }
+  body:not(.salida) #fmtBox { overflow: visible; background: transparent; }
+  #fmtBox video { object-fit: cover !important; }
+  #tfHandle { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #ffd166; border: 1px solid #000; border-radius: 2px; cursor: nwse-resize; display: none; z-index: 6; }
+  body.salida #tfHandle { display: none !important; }
+  .tfRow { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ccc; }
+  .tfRow input[type=range] { flex: 1; }
+  .tfRow button { font-size: 12px; padding: 2px 8px; }
+  body.salida #tfRow { display: none; }
 
   #takeCol { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   #takeBtn { background: #7fe0c4; color: #111; font-weight: 700; padding: 14px 18px; font-size: 15px; border: none; }
@@ -95,7 +111,7 @@
   body.salida #main { display: block; }
   body.salida #top { display: block; width: 100%; padding: 0; border: 0; background: #000; }
   body.salida #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; aspect-ratio: auto; border: 0; z-index: 5; }
-  body.salida #out { position: absolute; inset: 0; }
+  body.salida #out { position: absolute; }
   body.salida .panel:last-child { max-width: none; flex: none; }
 </style>
 </head>
@@ -127,10 +143,11 @@
   </div>
   <div class="panel">
     <div class="tag">PROGRAMA</div>
-    <div class="ratioBar"><label>Formato <select id="progRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="progCustom" style="display:none"><input id="progW" type="number" min="1" value="1920"> x <input id="progH" type="number" min="1" value="1080"> px</span></div>
-    <div class="box" id="stage"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video></div></div>
+    <div class="ratioBar"><label>Formato <select id="progRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="progCustom" style="display:none"><input id="progW" type="number" min="1" value="1920"> x <input id="progH" type="number" min="1" value="1080"> px</span> <button id="tfReset" title="Vuelve el video al centro y a su tamaño normal">Centrar video</button></div>
+    <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video></div></div></div><div id="tfHandle" title="Arrastra para cambiar el tamaño"></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
     <div class="tl" id="ptl"><div id="ptlProg"></div><div id="ptlHead"></div></div>
     <div class="cap" id="ptlLabel">0:00 / 0:00</div>
+    <div class="tfRow" id="tfRow"><button id="tfMinus" title="Achicar el video">−</button><input id="tfScale" type="range" min="10" max="400" step="1" value="100" title="Tamaño del video"><button id="tfPlus" title="Agrandar el video">+</button><span id="tfScaleV">100%</span></div>
     <div class="cap" id="progName"></div>
   </div>
 </section>
@@ -191,6 +208,11 @@
   const ptlLabel = document.getElementById('ptlLabel');
   const thumbV = document.getElementById('thumbV');
   const stage = document.getElementById('stage');
+  const frame = document.getElementById('frame');
+  const fmtBox = document.getElementById('fmtBox');
+  let progRatio = 16 / 9;
+  let crop = { x: 0, y: 0, w: 1, h: 1 };
+  try { const sc = JSON.parse(localStorage.getItem('sinergetico-vj-crop')); if (sc && sc.w > 0 && sc.h > 0) crop = sc; } catch (err) {}
   const modal = document.getElementById('modal');
   const mName = document.getElementById('mName');
   const mDetails = document.getElementById('mDetails');
@@ -271,7 +293,9 @@
     w.postMessage({ t: 'opts', fade: fade.value, loop: loopBox.checked, audio: audioBox.checked }, '*');
     w.postMessage({ t: 'black', on: blackout }, '*');
     w.postMessage({ t: 'master', v: master.value }, '*');
-    if (activeId != null) w.postMessage({ t: 'play', id: activeId }, '*');
+    w.postMessage({ t: 'fmt', ratio: progRatio }, '*');
+    w.postMessage({ t: 'crop', crop: crop }, '*');
+    if (activeId != null) w.postMessage({ t: 'play', id: activeId, tf: (cells.get(activeId) || {}).tf || null }, '*');
     const n = outWins[1] === w ? 1 : 2;
     w.postMessage({ t: 'role', role: outRole[n] }, '*');
     if (previewId != null) {
@@ -321,7 +345,7 @@
         break;
       case 'play': {
         const c = cells.get(m.id);
-        if (c && c.url) trigger(c);
+        if (c && c.url) { c.tf = m.tf || null; trigger(c); }
         break;
       }
       case 'role':
@@ -342,6 +366,20 @@
       case 'pvClear':
         pvOut.pause(); pvOut.removeAttribute('src'); pvOut.load();
         break;
+      case 'fmt': {
+        progRatio = m.ratio;
+        fitFormat();
+        break;
+      }
+      case 'crop': {
+        crop = m.crop;
+        fitFormat();
+        break;
+      }
+      case 'tf': {
+        applyTf(progVid(), m.tf);
+        break;
+      }
       case 'progSeek': {
         const v = progVid();
         if (v) { try { v.currentTime = m.pos; } catch (err) {} }
@@ -571,7 +609,7 @@
     if (activeId === c.id) stopOutput();
     if (previewId === c.id) clearPreview();
     URL.revokeObjectURL(c.url);
-    c.url = null; c.name = ''; c.details = ''; c.thumb = null; c.file = null;
+    c.url = null; c.name = ''; c.details = ''; c.thumb = null; c.file = null; c.tf = null;
     postOutputs({ t: 'clear', id: c.id });
     renderAll();
   }
@@ -657,7 +695,7 @@
         name: d.name,
         sections: d.sections.map(s => ({
           name: s.name,
-          cells: s.cells.map(c => ({ id: c.id, name: c.name, details: c.details, thumb: c.thumb, hasFile: !!c.file }))
+          cells: s.cells.map(c => ({ id: c.id, name: c.name, details: c.details, thumb: c.thumb, hasFile: !!c.file, tf: c.tf || null }))
         }))
       }));
       for (const c of cells.values()) if (c.file) await idbPut('f' + c.id, c.file);
@@ -681,7 +719,7 @@
         sections: (d.sections || []).map(s => ({
           name: s.name || 'SECCIÓN',
           cells: (s.cells || []).map(sc => {
-            const c = { id: sc.id, url: null, name: sc.name || '', details: sc.details || '', thumb: sc.thumb || null, file: null, el: null, hasFile: !!sc.hasFile };
+            const c = { id: sc.id, url: null, name: sc.name || '', details: sc.details || '', thumb: sc.thumb || null, file: null, el: null, hasFile: !!sc.hasFile, tf: sc.tf || null };
             cells.set(c.id, c);
             return c;
           })
@@ -739,7 +777,7 @@
     if (!c) c = cells.get(previewId);
     if (!c || !c.url) return;
     sendOpts();
-    postOutputs({ t: 'play', id: c.id });
+    postOutputs({ t: 'play', id: c.id, tf: c.tf || null });
     trigger(c);
   }
 
@@ -818,6 +856,8 @@
     ptlProg.style.width = (r * 100) + '%';
     ptlHead.style.left = (r * 100) + '%';
     ptlLabel.textContent = v ? fmt(v.currentTime) + ' / ' + fmt(d) : '0:00 / 0:00';
+    updateTfHandle();
+    if (!OUTPUT) syncScaleControl();
   }
   function seekProgFromEvent(e) {
     const v = progVid();
@@ -851,6 +891,195 @@
     if (!OUTPUT) postOutputs({ t: 'progState', playing: pWasPlaying, pos: v.currentTime });
   });
 
+  // ---- Posición y tamaño del video dentro del cuadro 16:9 (por clip) ----
+  const tfHandle = document.getElementById('tfHandle');
+  const DEF_TF = { x: 0, y: 0, s: 1 };
+  function applyTf(v, tf) {
+    if (!v) return;
+    const t = tf || DEF_TF;
+    v.style.transform = 'translate(' + (t.x * 100) + '%, ' + (t.y * 100) + '%) scale(' + t.s + ')';
+  }
+  function activeCell() { return activeId != null ? cells.get(activeId) : null; }
+  function updateTfHandle() {
+    const c = activeCell();
+    if (OUTPUT || !c || !progVid()) { tfHandle.style.display = 'none'; return; }
+    const t = c.tf || DEF_TF;
+    const sr = stage.getBoundingClientRect(), br = frame.getBoundingClientRect();
+    const W = br.width, H = br.height;
+    tfHandle.style.display = 'block';
+    tfHandle.style.left = (br.left - sr.left + W / 2 + t.x * W + t.s * W / 2) + 'px';
+    tfHandle.style.top = (br.top - sr.top + H / 2 + t.y * H + t.s * H / 2) + 'px';
+  }
+  function parseAr(ar) {
+    const [a, b] = String(ar).split('/').map(Number);
+    return (a / b) || 16 / 9;
+  }
+  // Fits a box with the given ratio inside a container, centered
+  function fitBox(el, box, ratio) {
+    const W = box.clientWidth, H = box.clientHeight;
+    let w = W, h = W / ratio;
+    if (h > H) { h = H; w = H * ratio; }
+    el.style.width = w + 'px';
+    el.style.height = h + 'px';
+    el.style.left = ((W - w) / 2) + 'px';
+    el.style.top = ((H - h) / 2) + 'px';
+  }
+  // The 16:9 frame fills the stage; the chosen format sits inside it and crops the video
+  function fitFormat() {
+    fitBox(frame, stage, 16 / 9);
+    const FW = frame.clientWidth, FH = frame.clientHeight;
+    fmtBox.style.left = (crop.x * FW) + 'px';
+    fmtBox.style.top = (crop.y * FH) + 'px';
+    fmtBox.style.width = (crop.w * FW) + 'px';
+    fmtBox.style.height = (crop.h * FH) + 'px';
+    out.style.width = FW + 'px';
+    out.style.height = FH + 'px';
+    out.style.left = (-crop.x * FW) + 'px';
+    out.style.top = (-crop.y * FH) + 'px';
+    updateTfHandle();
+    updateCropHandles();
+  }
+  window.addEventListener('resize', fitFormat);
+
+  // ---- Corte manual dentro del 16:9 ----
+  const cropHandles = document.querySelectorAll('.cropH');
+  // A crop of the given ratio, centered and as large as possible inside the 16:9 frame
+  function fitCrop(R) {
+    let w = R * 9 / 16, h = 1;
+    if (w > 1) { w = 1; h = 16 / (9 * R); }
+    return { x: (1 - w) / 2, y: (1 - h) / 2, w: w, h: h };
+  }
+  function setCrop(c, send) {
+    crop = c;
+    try { localStorage.setItem('sinergetico-vj-crop', JSON.stringify(c)); } catch (err) {}
+    fitFormat();
+    if (send) postOutputs({ t: 'crop', crop: c });
+  }
+  function updateCropHandles() {
+    const show = !OUTPUT && !!progVid();
+    const sr = stage.getBoundingClientRect(), br = fmtBox.getBoundingClientRect();
+    const L = br.left - sr.left, T = br.top - sr.top, W = br.width, H = br.height;
+    const pos = { lt: [L, T], rt: [L + W, T], lb: [L, T + H], rb: [L + W, T + H], c: [L + W / 2, T + H / 2] };
+    cropHandles.forEach(h => {
+      const p = pos[h.dataset.m];
+      h.style.display = show ? 'block' : 'none';
+      h.style.left = p[0] + 'px';
+      h.style.top = p[1] + 'px';
+    });
+  }
+  let cropDrag = null;
+  cropHandles.forEach(h => {
+    h.addEventListener('pointerdown', (e) => {
+      if (OUTPUT || e.button !== 0 || !progVid()) return;
+      e.stopPropagation();
+      e.preventDefault();
+      cropDrag = { m: h.dataset.m, sx: e.clientX, sy: e.clientY, c0: Object.assign({}, crop) };
+      h.setPointerCapture(e.pointerId);
+    });
+    h.addEventListener('pointermove', (e) => {
+      if (!cropDrag) return;
+      const FW = frame.clientWidth, FH = frame.clientHeight;
+      const dx = (e.clientX - cropDrag.sx) / FW, dy = (e.clientY - cropDrag.sy) / FH;
+      const c0 = cropDrag.c0, m = cropDrag.m, MIN = 0.05;
+      const L0 = c0.x, R0 = c0.x + c0.w, T0 = c0.y, B0 = c0.y + c0.h;
+      let L = L0, R = R0, T = T0, B = B0;
+      if (m === 'c') {
+        const ddx = Math.min(Math.max(dx, -L0), 1 - R0);
+        const ddy = Math.min(Math.max(dy, -T0), 1 - B0);
+        L = L0 + ddx; R = R0 + ddx; T = T0 + ddy; B = B0 + ddy;
+      } else {
+        if (m[0] === 'l') L = Math.min(Math.max(L0 + dx, 0), R0 - MIN);
+        if (m[0] === 'r') R = Math.max(Math.min(R0 + dx, 1), L0 + MIN);
+        if (m[1] === 't') T = Math.min(Math.max(T0 + dy, 0), B0 - MIN);
+        if (m[1] === 'b') B = Math.max(Math.min(B0 + dy, 1), T0 + MIN);
+      }
+      setCrop({ x: L, y: T, w: R - L, h: B - T }, true);
+    });
+    const endCrop = (e) => {
+      if (!cropDrag) return;
+      cropDrag = null;
+      try { h.releasePointerCapture(e.pointerId); } catch (err) {}
+    };
+    h.addEventListener('pointerup', endCrop);
+    h.addEventListener('pointercancel', endCrop);
+  });
+  function setTf(t) {
+    const c = activeCell();
+    if (!c) return;
+    c.tf = t;
+    applyTf(progVid(), t);
+    updateTfHandle();
+    postOutputs({ t: 'tf', tf: t });
+  }
+  let tfDrag = null;
+  stage.addEventListener('pointerdown', (e) => {
+    if (OUTPUT || e.button !== 0 || !progVid() || !activeCell()) return;
+    const t0 = Object.assign({}, activeCell().tf || DEF_TF);
+    tfDrag = { mode: e.target === tfHandle ? 'scale' : 'move', sx: e.clientX, sy: e.clientY, t0: t0 };
+    if (tfDrag.mode === 'scale') {
+      const r = frame.getBoundingClientRect();
+      tfDrag.cx = r.left + r.width / 2;
+      tfDrag.cy = r.top + r.height / 2;
+      tfDrag.d0 = Math.hypot(e.clientX - tfDrag.cx, e.clientY - tfDrag.cy) || 1;
+    }
+    stage.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  stage.addEventListener('pointermove', (e) => {
+    if (!tfDrag) return;
+    const r = frame.getBoundingClientRect();
+    const t = Object.assign({}, tfDrag.t0);
+    if (tfDrag.mode === 'move') {
+      t.x = tfDrag.t0.x + (e.clientX - tfDrag.sx) / r.width;
+      t.y = tfDrag.t0.y + (e.clientY - tfDrag.sy) / r.height;
+    } else {
+      const d = Math.hypot(e.clientX - tfDrag.cx, e.clientY - tfDrag.cy);
+      t.s = Math.min(4, Math.max(0.1, tfDrag.t0.s * d / tfDrag.d0));
+    }
+    setTf(t);
+  });
+  const endTfDrag = (e) => {
+    if (!tfDrag) return;
+    tfDrag = null;
+    try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
+  };
+  stage.addEventListener('pointerup', endTfDrag);
+  stage.addEventListener('pointercancel', endTfDrag);
+  stage.addEventListener('wheel', (e) => {
+    if (OUTPUT || !progVid() || !activeCell()) return;
+    e.preventDefault();
+    const t = Object.assign({}, activeCell().tf || DEF_TF);
+    t.s = Math.min(4, Math.max(0.1, t.s * (e.deltaY < 0 ? 1.05 : 0.95)));
+    setTf(t);
+  }, { passive: false });
+  document.getElementById('tfReset').addEventListener('click', () => { if (!OUTPUT) setTf(Object.assign({}, DEF_TF)); });
+
+  // ---- Control manual del tamaño (debajo del programa) ----
+  const tfScale = document.getElementById('tfScale');
+  const tfScaleV = document.getElementById('tfScaleV');
+  function syncScaleControl() {
+    const c = activeCell();
+    const pct = Math.round(((c && c.tf) ? c.tf.s : 1) * 100);
+    tfScale.value = pct;
+    tfScaleV.textContent = pct + '%';
+  }
+  function setScale(pct) {
+    const c = activeCell();
+    if (!c || !progVid()) return;
+    const t = Object.assign({}, c.tf || DEF_TF);
+    t.s = Math.min(4, Math.max(0.1, pct / 100));
+    setTf(t);
+    syncScaleControl();
+  }
+  function stepScale(d) {
+    const c = activeCell();
+    if (!c) return;
+    setScale(Math.round(((c.tf ? c.tf.s : 1) * 100)) + d);
+  }
+  tfScale.addEventListener('input', () => { if (!OUTPUT) setScale(+tfScale.value); });
+  document.getElementById('tfMinus').addEventListener('click', () => { if (!OUTPUT) stepScale(-5); });
+  document.getElementById('tfPlus').addEventListener('click', () => { if (!OUTPUT) stepScale(5); });
+
   // ---- Programa ----
   function trigger(c) {
     if (!c || !c.url) return;
@@ -859,6 +1088,7 @@
     const prevEl = active === 'A' ? vA : vB;
 
     nextEl.src = c.url;
+    applyTf(nextEl, c.tf);
     nextEl.currentTime = 0;
     nextEl.loop = loopBox.checked;
     nextEl.style.transition = 'opacity ' + dur + 's linear';
@@ -896,7 +1126,7 @@
 
   function updateMaster() {
     masterV.textContent = Math.round(master.value * 100) + '%';
-    out.style.opacity = blackout ? 0 : master.value;
+    frame.style.opacity = blackout ? 0 : master.value;
   }
 
   function toggleBlackout() {
@@ -919,30 +1149,30 @@
   master.addEventListener('input', () => { updateMaster(); postOutputs({ t: 'master', v: master.value }); });
 
   // ---- Formato de preview y programa ----
-  function setupRatio(sel, customBox, wIn, hIn, boxEl, key) {
+  function setupRatio(sel, customBox, wIn, hIn, onChange, key) {
     let saved = null;
     try { saved = JSON.parse(localStorage.getItem(key)); } catch (err) {}
     if (saved) {
       if (saved.custom) { sel.value = 'custom'; wIn.value = saved.w; hIn.value = saved.h; }
       else sel.value = saved.ar;
     }
-    const apply = () => {
+    const apply = (user = false) => {
       const isCustom = sel.value === 'custom';
       customBox.style.display = isCustom ? 'inline' : 'none';
       let ar = sel.value;
       if (isCustom) ar = Math.max(1, +wIn.value || 1) + ' / ' + Math.max(1, +hIn.value || 1);
-      boxEl.style.setProperty('--ar', ar);
+      onChange(ar, user);
       try {
         localStorage.setItem(key, JSON.stringify(isCustom ? { custom: true, w: wIn.value, h: hIn.value } : { ar: sel.value }));
       } catch (err) {}
     };
-    sel.addEventListener('change', apply);
-    wIn.addEventListener('input', apply);
-    hIn.addEventListener('input', apply);
+    sel.addEventListener('change', () => apply(true));
+    wIn.addEventListener('input', () => apply(true));
+    hIn.addEventListener('input', () => apply(true));
     apply();
   }
-  setupRatio(document.getElementById('pvRatio'), document.getElementById('pvCustom'), document.getElementById('pvW'), document.getElementById('pvH'), document.getElementById('pvBox'), 'sinergetico-vj-ratio-pv');
-  setupRatio(document.getElementById('progRatio'), document.getElementById('progCustom'), document.getElementById('progW'), document.getElementById('progH'), document.getElementById('stage'), 'sinergetico-vj-ratio-prog');
+  setupRatio(document.getElementById('pvRatio'), document.getElementById('pvCustom'), document.getElementById('pvW'), document.getElementById('pvH'), ar => document.getElementById('pvBox').style.setProperty('--ar', ar), 'sinergetico-vj-ratio-pv');
+  setupRatio(document.getElementById('progRatio'), document.getElementById('progCustom'), document.getElementById('progW'), document.getElementById('progH'), (ar, user) => { progRatio = parseAr(ar); if (user) setCrop(fitCrop(progRatio), true); else fitFormat(); if (!OUTPUT) postOutputs({ t: 'fmt', ratio: progRatio }); }, 'sinergetico-vj-ratio-prog');
 
   // ---- Tamaño de los cuadros ----
   const cellSize = document.getElementById('cellSize');
