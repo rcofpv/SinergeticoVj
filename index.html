@@ -79,6 +79,9 @@
   .seqSlot .n { position: absolute; left: 3px; bottom: 2px; right: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #000a; padding: 0 3px; border-radius: 2px; }
   .seqSlot .x { position: absolute; top: 2px; right: 2px; background: #000a; border: none; color: #ccc; padding: 0 4px; border-radius: 3px; cursor: pointer; }
   body.salida #seqPanel { display: none; }
+  .xport { display: flex; gap: 4px; align-items: center; }
+  .xport button { font-size: 12px; padding: 2px 8px; min-width: 34px; }
+  body.salida .xport { display: none; }
   #helpModal { position: fixed; inset: 0; background: #000c; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
   #helpModal .helpBox { max-width: 680px; max-height: 90vh; overflow: auto; background: #1b1b1b; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; font-size: 14px; line-height: 1.5; color: #ddd; }
   #helpModal h2 { margin: 0 0 10px; color: #7fe0c4; font-size: 18px; }
@@ -154,6 +157,7 @@
 <div id="main"><section id="top">
   <div class="panel">
     <div class="tag">PREVIEW</div>
+    <div class="xport"><button data-x="pv-back" title="Regresa 10 segundos">⏪ 10</button><button data-x="pv-play" title="Reproducir">▶</button><button data-x="pv-pause" title="Pausa">⏸</button><button data-x="pv-fwd" title="Adelanta 10 segundos">10 ⏩</button></div>
     <div class="ratioBar"><label>Formato <select id="pvRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="pvCustom" style="display:none"><input id="pvW" type="number" min="1" value="1920"> x <input id="pvH" type="number" min="1" value="1080"> px</span></div>
     <div class="box" id="pvBox"><video id="pv" muted playsinline></video></div>
     <div class="cap" id="pvName"></div>
@@ -165,6 +169,7 @@
   </div>
   <div class="panel">
     <div class="tag">PROGRAMA</div>
+    <div class="xport"><button data-x="prog-back" title="Regresa 10 segundos">⏪ 10</button><button data-x="prog-play" title="Reproducir">▶</button><button data-x="prog-pause" title="Pausa">⏸</button><button data-x="prog-fwd" title="Adelanta 10 segundos">10 ⏩</button></div>
     <div class="ratioBar"><label>Formato <select id="progRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="progCustom" style="display:none"><input id="progW" type="number" min="1" value="1920"> x <input id="progH" type="number" min="1" value="1080"> px</span> <button id="tfReset" title="Vuelve el video al centro y a su tamaño normal">Centrar video</button> <button id="editCropBtn" style="display:none" title="Muestra los puntos para cambiar el corte y el tamaño">Editar corte</button> <button id="resetCropBtn" style="display:none" title="Vuelve el corte al formato elegido, centrado">Restablecer corte</button></div>
     <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video></div></div></div><div id="tfHandle" title="Arrastra para cambiar el tamaño"></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
     <div class="tl" id="ptl"><div id="ptlProg"></div><div id="ptlHead"></div></div>
@@ -1287,6 +1292,25 @@
   });
   pv.addEventListener('timeupdate', () => { if (!seqPlaying) updateSeqBar(); });
   renderSeq();
+
+  // ---- Controles de reproducción: preview y programa ----
+  document.querySelectorAll('[data-x]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (OUTPUT) return;
+      const [which, act] = btn.dataset.x.split('-');
+      const isPv = which === 'pv';
+      const v = isPv ? pv : progVid();
+      if (!v || !v.getAttribute('src')) return;
+      const dur = isFinite(v.duration) ? v.duration : Infinity;
+      if (act === 'play') v.play().catch(() => {});
+      else if (act === 'pause') v.pause();
+      else if (act === 'back') v.currentTime = Math.max(0, v.currentTime - 10);
+      else if (act === 'fwd') v.currentTime = Math.min(dur, v.currentTime + 10);
+      // the outputs follow the same position
+      if (isPv) postOutputs({ t: 'pvState', playing: !v.paused, pos: v.currentTime });
+      else postOutputs({ t: 'progState', playing: !v.paused, pos: v.currentTime });
+    });
+  });
 
   // ---- Instrucciones ----
   const helpModal = document.getElementById('helpModal');
