@@ -42,6 +42,9 @@
   #tlTip { position: absolute; bottom: 22px; transform: translateX(-50%); display: none; background: #000; border: 1px solid #555; padding: 4px; border-radius: 4px; text-align: center; pointer-events: none; z-index: 20; }
   #tlCanvas { display: block; width: 160px; height: 90px; background: #111; }
   #tlTime { display: block; font-size: 11px; color: #ddd; margin-top: 2px; }
+  #ptlProg { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #7fe0c4; opacity: .6; border-radius: 3px; pointer-events: none; }
+  #ptlHead { position: absolute; top: -3px; bottom: -3px; left: 0; width: 3px; margin-left: -1px; background: #ffd166; pointer-events: none; }
+  body.salida #ptl, body.salida #ptlLabel { display: none; }
 
   #takeCol { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   #takeBtn { background: #7fe0c4; color: #111; font-weight: 700; padding: 14px 18px; font-size: 15px; border: none; }
@@ -120,6 +123,8 @@
   <div class="panel">
     <div class="tag">PROGRAMA</div>
     <div class="box" id="stage"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video></div></div>
+    <div class="tl" id="ptl"><div id="ptlProg"></div><div id="ptlHead"></div></div>
+    <div class="cap" id="ptlLabel">0:00 / 0:00</div>
     <div class="cap" id="progName"></div>
   </div>
 </section>
@@ -173,6 +178,10 @@
   const tlCtx = tlCanvas.getContext('2d');
   const tlTime = document.getElementById('tlTime');
   const tlLabel = document.getElementById('tlLabel');
+  const ptl = document.getElementById('ptl');
+  const ptlProg = document.getElementById('ptlProg');
+  const ptlHead = document.getElementById('ptlHead');
+  const ptlLabel = document.getElementById('ptlLabel');
   const thumbV = document.getElementById('thumbV');
   const stage = document.getElementById('stage');
   const modal = document.getElementById('modal');
@@ -326,6 +335,19 @@
       case 'pvClear':
         pvOut.pause(); pvOut.removeAttribute('src'); pvOut.load();
         break;
+      case 'progSeek': {
+        const v = progVid();
+        if (v) { try { v.currentTime = m.pos; } catch (err) {} }
+        break;
+      }
+      case 'progState': {
+        const v = progVid();
+        if (v) {
+          try { v.currentTime = m.pos; } catch (err) {}
+          if (m.playing) v.play().catch(() => {}); else v.pause();
+        }
+        break;
+      }
       case 'stop': stopOutput(); break;
       case 'black':
         blackout = m.on;
@@ -779,6 +801,49 @@
     tlTip.style.display = 'none';
   });
 
+  // ---- Barra de tiempo del programa ----
+  let pScrub = false, pWasPlaying = false;
+  const progVid = () => active === 'A' ? vA : (active === 'B' ? vB : null);
+  function updateProgBar() {
+    const v = progVid();
+    const d = v && isFinite(v.duration) ? v.duration : 0;
+    const r = d ? v.currentTime / d : 0;
+    ptlProg.style.width = (r * 100) + '%';
+    ptlHead.style.left = (r * 100) + '%';
+    ptlLabel.textContent = v ? fmt(v.currentTime) + ' / ' + fmt(d) : '0:00 / 0:00';
+  }
+  function seekProgFromEvent(e) {
+    const v = progVid();
+    const rect = ptl.getBoundingClientRect();
+    const r = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    if (v && isFinite(v.duration)) v.currentTime = r * v.duration;
+    updateProgBar();
+  }
+  [vA, vB].forEach(v => {
+    v.addEventListener('timeupdate', () => { if (!pScrub && v === progVid()) updateProgBar(); });
+    v.addEventListener('loadedmetadata', () => { if (v === progVid()) updateProgBar(); });
+  });
+  ptl.addEventListener('pointerdown', (e) => {
+    const v = progVid(); if (!v) return;
+    pScrub = true; pWasPlaying = !v.paused; v.pause();
+    ptl.setPointerCapture(e.pointerId);
+    seekProgFromEvent(e);
+    if (!OUTPUT) postOutputs({ t: 'progSeek', pos: v.currentTime });
+  });
+  ptl.addEventListener('pointermove', (e) => {
+    if (!pScrub) return;
+    seekProgFromEvent(e);
+    if (!OUTPUT && progVid()) postOutputs({ t: 'progSeek', pos: progVid().currentTime });
+  });
+  ptl.addEventListener('pointerup', (e) => {
+    if (!pScrub) return;
+    pScrub = false;
+    ptl.releasePointerCapture(e.pointerId);
+    const v = progVid(); if (!v) return;
+    if (pWasPlaying) v.play().catch(() => {});
+    if (!OUTPUT) postOutputs({ t: 'progState', playing: pWasPlaying, pos: v.currentTime });
+  });
+
   // ---- Programa ----
   function trigger(c) {
     if (!c || !c.url) return;
@@ -803,6 +868,7 @@
     active = nextEl === vA ? 'A' : 'B';
     applyAudio();
     activeId = c.id;
+    updateProgBar();
     renderAll();
   }
 
@@ -810,6 +876,7 @@
     [vA, vB].forEach(v => { v.pause(); v.style.opacity = 0; v.removeAttribute('src'); v.load(); });
     activeId = null;
     active = null;
+    updateProgBar();
     if (!OUTPUT) postOutputs({ t: 'stop' });
     renderAll();
   }
