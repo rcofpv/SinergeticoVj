@@ -51,6 +51,7 @@
   body.salida #ptl, body.salida #ptlLabel { display: none; }
   #stage { cursor: move; }
   #frame { position: absolute; background: #000; }
+  #stage:not(.editCrop) #fmtBox { outline: none !important; }
   #pvBox { background-color: #fff; background-image: conic-gradient(#bbb 25%, #fff 0 50%, #bbb 0 75%, #fff 0); background-size: 40px 40px; }
   body:not(.salida) #fmtBox { outline: 2px dashed #7fe0c4; outline-offset: -2px; }
   .cropH { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #7fe0c4; border: 1px solid #000; border-radius: 2px; display: none; z-index: 7; }
@@ -65,6 +66,27 @@
   .tfRow input[type=range] { flex: 1; }
   .tfRow button { font-size: 12px; padding: 2px 8px; }
   body.salida #tfRow { display: none; }
+  #seqPanel { flex: none; border-top: 1px solid #333; padding: 6px 10px; background: #1b1b1b; }
+  #seqPanel .seqHead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  #seqPanel .seqHead .secTitle { margin-right: 4px; }
+  #seqTl { position: relative; height: 12px; margin-top: 6px; background: #333; border-radius: 3px; cursor: pointer; }
+  #seqProg { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #7fe0c4; opacity: .6; border-radius: 3px; pointer-events: none; }
+  #seqList { display: flex; gap: 4px; overflow-x: auto; padding: 6px 0; min-height: 74px; }
+  .seqSlot { position: relative; flex: 0 0 120px; height: 64px; background: #262626 center / cover no-repeat; border: 1px solid #333; border-radius: 4px; cursor: pointer; overflow: hidden; font-size: 11px; }
+  .seqSlot.cur { border-color: #7fe0c4; box-shadow: 0 0 8px #7fe0c4aa; }
+  .seqSlot.empty { border-style: dashed; color: #666; }
+  .seqSlot.add { display: flex; align-items: center; justify-content: center; color: #888; border-style: dashed; }
+  .seqSlot .n { position: absolute; left: 3px; bottom: 2px; right: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #000a; padding: 0 3px; border-radius: 2px; }
+  .seqSlot .x { position: absolute; top: 2px; right: 2px; background: #000a; border: none; color: #ccc; padding: 0 4px; border-radius: 3px; cursor: pointer; }
+  body.salida #seqPanel { display: none; }
+  #helpModal { position: fixed; inset: 0; background: #000c; z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
+  #helpModal .helpBox { max-width: 680px; max-height: 90vh; overflow: auto; background: #1b1b1b; border: 1px solid #444; border-radius: 8px; padding: 18px 22px; font-size: 14px; line-height: 1.5; color: #ddd; }
+  #helpModal h2 { margin: 0 0 10px; color: #7fe0c4; font-size: 18px; }
+  #helpModal ol { padding-left: 20px; margin: 0 0 12px; }
+  #helpModal li { margin-bottom: 8px; }
+  #helpModal .helpBtns { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; flex-wrap: wrap; }
+  #helpModal .helpBtns button.on { background: #7fe0c4; color: #000; font-weight: 700; }
+  body.salida #helpModal, body.salida #helpBtn { display: none !important; }
 
   #takeCol { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   #takeBtn { background: #7fe0c4; color: #111; font-weight: 700; padding: 14px 18px; font-size: 15px; border: none; }
@@ -118,6 +140,7 @@
 <body>
 <header>
   <h1>Sinergético VJ</h1>
+  <button id="helpBtn" title="Instrucciones de uso">? Instrucciones</button>
   <button id="blackBtn" title="Tecla B">Blackout (B)</button>
   <button id="clearBtn" title="Quita de inmediato lo que está en el programa (tecla Q)" style="background:#7a2a2a;border-color:#a33;color:#fff;font-weight:700">QUITAR PROGRAMA (Q)</button>
   <button id="out1Btn">Abrir Salida 1</button>
@@ -126,7 +149,6 @@
   <select id="role2" title="Qué muestra la salida 2"><option value="programa">Programa</option><option value="preview" selected>Preview</option></select>
   <button id="saveBtn" class="on">Guardar</button>
   <span id="saveStatus" style="font-size:12px;color:#888"></span>
-  <button id="fsBtn">Pantalla completa del programa</button>
 </header>
 
 <div id="main"><section id="top">
@@ -143,7 +165,7 @@
   </div>
   <div class="panel">
     <div class="tag">PROGRAMA</div>
-    <div class="ratioBar"><label>Formato <select id="progRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="progCustom" style="display:none"><input id="progW" type="number" min="1" value="1920"> x <input id="progH" type="number" min="1" value="1080"> px</span> <button id="tfReset" title="Vuelve el video al centro y a su tamaño normal">Centrar video</button></div>
+    <div class="ratioBar"><label>Formato <select id="progRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="progCustom" style="display:none"><input id="progW" type="number" min="1" value="1920"> x <input id="progH" type="number" min="1" value="1080"> px</span> <button id="tfReset" title="Vuelve el video al centro y a su tamaño normal">Centrar video</button> <button id="editCropBtn" style="display:none" title="Muestra los puntos para cambiar el corte y el tamaño">Editar corte</button> <button id="resetCropBtn" style="display:none" title="Vuelve el corte al formato elegido, centrado">Restablecer corte</button></div>
     <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video></div></div></div><div id="tfHandle" title="Arrastra para cambiar el tamaño"></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
     <div class="tl" id="ptl"><div id="ptlProg"></div><div id="ptlHead"></div></div>
     <div class="cap" id="ptlLabel">0:00 / 0:00</div>
@@ -155,6 +177,17 @@
 <div id="right">
 <div id="dayBar"></div>
 <div id="sections"></div>
+<div id="seqPanel">
+  <div class="seqHead"><span class="secTitle">SECUENCIA</span>
+    <button id="seqPlay" title="Reproduce la secuencia desde el cuadro seleccionado, en orden">▶ Play</button>
+    <button id="seqStop" title="Detiene la secuencia (el programa sigue)">■ Parar</button>
+    <button id="seqAdd" title="Agrega un cuadro vacío al final">+ Cuadro</button>
+    <button id="seqClear" title="Vacía la secuencia">Vaciar</button>
+    <span id="seqInfo" style="color:#888"></span>
+  </div>
+  <div id="seqTl"><div id="seqProg"></div></div>
+  <div id="seqList"></div>
+</div>
 </div>
 </div>
 
@@ -167,6 +200,24 @@
   <span style="margin-left:auto;font-size:12px;color:#888">Clic = preview · Doble clic, Enter o Espacio = TAKE · 1–8 = primera fila de la primera sección · B = blackout</span>
 </footer>
 
+<div id="helpModal"><div class="helpBox">
+  <h2>Bienvenidos a Sinergéticos VJ, el disparador de visuales del Club</h2>
+  <ol>
+    <li><b>Cargar videos:</b> haz clic en un cuadro vacío de CORTINILLAS o VIDEOS DE SPEAKER y elige el video. Con el ✎ le pones nombre y detalles.</li>
+    <li><b>Preview:</b> un clic en un cuadro lo manda al PREVIEW para revisarlo antes de sacarlo.</li>
+    <li><b>TAKE:</b> pasa el preview al PROGRAMA con la transición. También sirve doble clic en un cuadro, Enter o Espacio.</li>
+    <li><b>Quitar y blackout:</b> QUITAR PROGRAMA (Q) saca de inmediato lo que está en el programa. Blackout (B) oscurece la salida.</li>
+    <li><b>Salidas:</b> pica Abrir Salida 1 o 2. Arrastra la ventana a la pantalla Litetek y haz <b>doble clic</b> dentro para pantalla completa. Un clic dentro activa el sonido. En cada salida elige Programa o Preview.</li>
+    <li><b>Formato y tamaño:</b> en el PROGRAMA elige 16:9, 4:5, 1:1 o Medidas. Arrastra el video para moverlo, usa − y + o la barra para cambiar su tamaño, y Centrar video lo regresa a su lugar.</li>
+    <li><b>Secuencia:</b> arrastra cuadros de cortinillas o de speakers a SECUENCIA. ▶ Play los reproduce en orden, uno tras otro. Mueve la barra para ir a un punto; al dar TAKE, el programa arranca desde ahí. + Cuadro agrega espacios para alargarla.</li>
+    <li><b>Guardar:</b> guarda la estructura (nombres, detalles, miniaturas y secuencia) en este navegador. Los videos no viajan con el archivo: si lo abres en otra computadora, hay que cargarlos otra vez.</li>
+    <li><b>Abajo:</b> Fade es la duración de la transición, Audio enciende el sonido, Repetir al terminar vuelve a empezar el clip, Master es el volumen general y Tamaño cambia el tamaño de los cuadros.</li>
+  </ol>
+  <div class="helpBtns">
+    <label><input type="checkbox" id="helpHide"> No mostrar al abrir</label>
+    <button id="helpClose" class="on">Entendido</button>
+  </div>
+</div></div>
 <div id="modal"><div class="card"><div class="tag">NOMBRE Y DETALLES DEL VIDEO</div><input id="mName" placeholder="Nombre del video"><textarea id="mDetails" placeholder="Detalles: duración, tema, cuándo usarlo, notas"></textarea><div class="row"><button id="mCancel">Cancelar</button><button id="mSave" class="on">Guardar</button></div></div></div>
 <input type="file" id="picker" accept="video/*" style="display:none">
 <video id="thumbV" muted playsinline preload="auto" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
@@ -212,7 +263,7 @@
   const fmtBox = document.getElementById('fmtBox');
   let progRatio = 16 / 9;
   let crop = { x: 0, y: 0, w: 1, h: 1 };
-  try { const sc = JSON.parse(localStorage.getItem('sinergetico-vj-crop')); if (sc && sc.w > 0 && sc.h > 0) crop = sc; } catch (err) {}
+  let editCrop = false;
   const modal = document.getElementById('modal');
   const mName = document.getElementById('mName');
   const mDetails = document.getElementById('mDetails');
@@ -240,6 +291,8 @@
   let active = null;
   let activeId = null;
   let previewId = null;
+  let seq = [];
+  let seqIdx = -1, seqPlaying = false;
   let blackout = false;
   let pendingCell = null;
   let editing = null;
@@ -303,7 +356,7 @@
       w.postMessage({ t: 'pvState', playing: !pv.paused, pos: pv.currentTime }, '*');
     }
   }
-  function sendOpts() { postOutputs({ t: 'opts', fade: fade.value, loop: loopBox.checked, audio: audioBox.checked }); }
+  function sendOpts() { postOutputs({ t: 'opts', fade: fade.value, loop: loopBox.checked && !seqPlaying, audio: audioBox.checked }); }
 
   window.addEventListener('message', (e) => {
     const m = e.data;
@@ -345,7 +398,7 @@
         break;
       case 'play': {
         const c = cells.get(m.id);
-        if (c && c.url) { c.tf = m.tf || null; trigger(c); }
+        if (c && c.url) { c.tf = m.tf || null; trigger(c, m.start || 0); }
         break;
       }
       case 'role':
@@ -534,6 +587,12 @@
     el.querySelector('.clear').addEventListener('click', (e) => { e.stopPropagation(); clearCell(c); });
     el.addEventListener('mouseenter', () => showSlotTip(c, el));
     el.addEventListener('mouseleave', hideSlotTip);
+    el.draggable = true;
+    el.addEventListener('dragstart', (e) => {
+      if (!c.url) { e.preventDefault(); return; }
+      e.dataTransfer.setData('application/x-cell', String(c.id));
+      e.dataTransfer.effectAllowed = 'copy';
+    });
     updateSlotEl(c);
     return el;
   }
@@ -699,7 +758,7 @@
         }))
       }));
       for (const c of cells.values()) if (c.file) await idbPut('f' + c.id, c.file);
-      localStorage.setItem(LS_KEY, JSON.stringify({ days: structure }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ days: structure, seq: seq }));
       setStatus('Guardado ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }));
     } catch (err) {
       setStatus('No se pudo guardar');
@@ -728,6 +787,8 @@
       let maxId = 0;
       cells.forEach(c => { if (c.id > maxId) maxId = c.id; });
       nextId = maxId + 1;
+      seq = Array.isArray(data.seq) ? data.seq : [];
+      renderSeq();
       for (const c of cells.values()) {
         if (c.hasFile) {
           const f = await idbGet('f' + c.id);
@@ -776,9 +837,10 @@
   function take(c) {
     if (!c) c = cells.get(previewId);
     if (!c || !c.url) return;
+    const startAt = (c.id === previewId && pv.currentTime) ? pv.currentTime : 0;
     sendOpts();
-    postOutputs({ t: 'play', id: c.id, tf: c.tf || null });
-    trigger(c);
+    postOutputs({ t: 'play', id: c.id, tf: c.tf || null, start: startAt });
+    trigger(c, startAt);
   }
 
   // ---- Línea de tiempo del preview ----
@@ -902,7 +964,7 @@
   function activeCell() { return activeId != null ? cells.get(activeId) : null; }
   function updateTfHandle() {
     const c = activeCell();
-    if (OUTPUT || !c || !progVid()) { tfHandle.style.display = 'none'; return; }
+    if (OUTPUT || !editCrop || !c || !progVid()) { tfHandle.style.display = 'none'; return; }
     const t = c.tf || DEF_TF;
     const sr = stage.getBoundingClientRect(), br = frame.getBoundingClientRect();
     const W = br.width, H = br.height;
@@ -942,6 +1004,15 @@
   window.addEventListener('resize', fitFormat);
 
   // ---- Corte manual dentro del 16:9 ----
+  const editCropBtn = document.getElementById('editCropBtn');
+  document.getElementById('resetCropBtn').addEventListener('click', () => { if (!OUTPUT) setCrop(fitCrop(progRatio), true); });
+  editCropBtn.addEventListener('click', () => {
+    editCrop = !editCrop;
+    editCropBtn.classList.toggle('on', editCrop);
+    stage.classList.toggle('editCrop', editCrop);
+    updateTfHandle();
+    updateCropHandles();
+  });
   const cropHandles = document.querySelectorAll('.cropH');
   // A crop of the given ratio, centered and as large as possible inside the 16:9 frame
   function fitCrop(R) {
@@ -956,7 +1027,7 @@
     if (send) postOutputs({ t: 'crop', crop: c });
   }
   function updateCropHandles() {
-    const show = !OUTPUT && !!progVid();
+    const show = !OUTPUT && editCrop && !!progVid();
     const sr = stage.getBoundingClientRect(), br = fmtBox.getBoundingClientRect();
     const L = br.left - sr.left, T = br.top - sr.top, W = br.width, H = br.height;
     const pos = { lt: [L, T], rt: [L + W, T], lb: [L, T + H], rb: [L + W, T + H], c: [L + W / 2, T + H / 2] };
@@ -1080,8 +1151,160 @@
   document.getElementById('tfMinus').addEventListener('click', () => { if (!OUTPUT) stepScale(-5); });
   document.getElementById('tfPlus').addEventListener('click', () => { if (!OUTPUT) stepScale(5); });
 
+  // ---- Secuencia: cuadros que se reproducen en orden, uno tras otro ----
+  const seqList = document.getElementById('seqList');
+  const seqTl = document.getElementById('seqTl');
+  const seqProg = document.getElementById('seqProg');
+  const seqInfo = document.getElementById('seqInfo');
+  function seqCellAt(i) { const id = seq[i]; return id == null ? null : (cells.get(id) || null); }
+  function seqPlayable(i) { const c = seqCellAt(i); return !!(c && c.url); }
+  function renderSeq() {
+    seqList.innerHTML = '';
+    seq.forEach((id, i) => {
+      const c = id == null ? null : cells.get(id);
+      const el = document.createElement('div');
+      el.className = 'seqSlot' + (i === seqIdx ? ' cur' : '') + (c && c.url ? '' : ' empty');
+      el.draggable = !!c;
+      el.dataset.i = i;
+      el.style.backgroundImage = c && c.thumb ? 'url(' + c.thumb + ')' : '';
+      el.innerHTML = '<span class="n"></span><button class="x" title="Quitar de la secuencia">✕</button>';
+      el.querySelector('.n').textContent = (i + 1) + '. ' + (c ? (c.name || (c.url ? '' : 'sin video')) : 'vacío');
+      seqList.appendChild(el);
+    });
+    const add = document.createElement('div');
+    add.className = 'seqSlot add';
+    add.textContent = '+ arrastra aquí';
+    seqList.appendChild(add);
+    seqInfo.textContent = seq.filter(id => id != null).length + ' cuadros';
+    updateSeqBar();
+  }
+  function updateSeqBar() {
+    const n = seq.length;
+    let r = 0;
+    if (n && seqIdx >= 0) {
+      const cur = seq[seqIdx] != null && seq[seqIdx] === previewId ? pv : null;
+      const v = seqPlaying ? progVid() : cur;
+      const frac = v && v.duration ? Math.min(1, v.currentTime / v.duration) : 0;
+      r = (seqIdx + frac) / n;
+    }
+    seqProg.style.width = (r * 100) + '%';
+  }
+  function playSeqFrom(i) {
+    let k = i;
+    while (k < seq.length && !seqPlayable(k)) k++;
+    if (k >= seq.length) { stopSeq(); return; }
+    seqPlaying = true;
+    seqIdx = k;
+    const c = seqCellAt(k);
+    setPreview(c);
+    take(c);
+    renderSeq();
+  }
+  function stopSeq() { seqPlaying = false; renderSeq(); }
+  [vA, vB].forEach(v => {
+    v.addEventListener('ended', () => { if (!OUTPUT && seqPlaying && progVid() === v) playSeqFrom(seqIdx + 1); });
+    v.addEventListener('timeupdate', () => { if (seqPlaying && progVid() === v) updateSeqBar(); });
+  });
+  document.getElementById('seqPlay').addEventListener('click', () => playSeqFrom(Math.max(0, seqIdx)));
+  document.getElementById('seqStop').addEventListener('click', stopSeq);
+  document.getElementById('seqAdd').addEventListener('click', () => { seq.push(null); renderSeq(); });
+  document.getElementById('seqClear').addEventListener('click', () => { seq = []; seqIdx = -1; stopSeq(); });
+  seqList.addEventListener('dragover', (e) => {
+    const t = e.dataTransfer.types;
+    if (t.includes('application/x-cell') || t.includes('application/x-seq')) e.preventDefault();
+  });
+  seqList.addEventListener('dragstart', (e) => {
+    const slot = e.target.closest('.seqSlot');
+    if (!slot || slot.dataset.i === undefined) return;
+    e.dataTransfer.setData('application/x-seq', slot.dataset.i);
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  seqList.addEventListener('drop', (e) => {
+    const cellData = e.dataTransfer.getData('application/x-cell');
+    const seqData = e.dataTransfer.getData('application/x-seq');
+    if (!cellData && !seqData) return;
+    e.preventDefault();
+    const slot = e.target.closest('.seqSlot');
+    const isAdd = !slot || slot.classList.contains('add') || slot.dataset.i === undefined;
+    const idx = isAdd ? -1 : +slot.dataset.i;
+    if (cellData) {
+      if (isAdd) seq.push(+cellData); else seq[idx] = +cellData;
+    } else {
+      const [moved] = seq.splice(+seqData, 1);
+      if (isAdd) seq.push(moved); else seq.splice(idx, 0, moved);
+    }
+    renderSeq();
+  });
+  seqList.addEventListener('click', (e) => {
+    const slot = e.target.closest('.seqSlot');
+    if (!slot || slot.dataset.i === undefined) return;
+    const i = +slot.dataset.i;
+    if (e.target.closest('.x')) {
+      seq.splice(i, 1);
+      if (seqIdx >= seq.length) seqIdx = seq.length - 1;
+      renderSeq();
+      return;
+    }
+    seqIdx = i;
+    const c = seqCellAt(i);
+    if (c && c.url) setPreview(c);
+    renderSeq();
+  });
+  seqList.addEventListener('dblclick', (e) => {
+    const slot = e.target.closest('.seqSlot');
+    if (!slot || slot.dataset.i === undefined || e.target.closest('.x')) return;
+    playSeqFrom(+slot.dataset.i);
+  });
+  // Moves the preview to the point of the sequence bar; TAKE then starts the program from there
+  function seekSeqRatio(r) {
+    const n = seq.length;
+    if (!n) return;
+    r = Math.min(0.999, Math.max(0, r));
+    let k = Math.floor(r * n);
+    let frac = r * n - k;
+    while (k < n && !seqPlayable(k)) { k++; frac = 0; }
+    if (k >= n) return;
+    seqIdx = k;
+    const c = seqCellAt(k);
+    setPreview(c);
+    pv.pause();
+    pv.addEventListener('loadedmetadata', () => { if (pv.duration) pv.currentTime = frac * pv.duration; }, { once: true });
+    renderSeq();
+  }
+  const seqRatioFromEvent = (e) => { const rect = seqTl.getBoundingClientRect(); return (e.clientX - rect.left) / rect.width; };
+  let seqScrub = false;
+  seqTl.addEventListener('pointerdown', (e) => {
+    if (!seq.length) return;
+    if (seqPlaying) { playSeqFrom(Math.floor(seqRatioFromEvent(e) * seq.length)); return; }
+    seqScrub = true;
+    seqTl.setPointerCapture(e.pointerId);
+    seekSeqRatio(seqRatioFromEvent(e));
+  });
+  seqTl.addEventListener('pointermove', (e) => { if (seqScrub) seekSeqRatio(seqRatioFromEvent(e)); });
+  seqTl.addEventListener('pointerup', (e) => {
+    seqScrub = false;
+    try { seqTl.releasePointerCapture(e.pointerId); } catch (err) {}
+  });
+  pv.addEventListener('timeupdate', () => { if (!seqPlaying) updateSeqBar(); });
+  renderSeq();
+
+  // ---- Instrucciones ----
+  const helpModal = document.getElementById('helpModal');
+  const helpHide = document.getElementById('helpHide');
+  function showHelp() { helpModal.style.display = 'flex'; }
+  function hideHelp() {
+    helpModal.style.display = 'none';
+    try { localStorage.setItem('sinergetico-vj-help-off', helpHide.checked ? '1' : '0'); } catch (err) {}
+  }
+  let helpOff = false;
+  try { helpOff = localStorage.getItem('sinergetico-vj-help-off') === '1'; } catch (err) {}
+  helpHide.checked = helpOff;
+  document.getElementById('helpClose').addEventListener('click', hideHelp);
+  document.getElementById('helpBtn').addEventListener('click', showHelp);
+  if (!OUTPUT && !helpOff) showHelp();
+
   // ---- Programa ----
-  function trigger(c) {
+  function trigger(c, startAt = 0) {
     if (!c || !c.url) return;
     const dur = parseFloat(fade.value);
     const nextEl = active === 'A' ? vB : vA;
@@ -1089,8 +1312,8 @@
 
     nextEl.src = c.url;
     applyTf(nextEl, c.tf);
-    nextEl.currentTime = 0;
-    nextEl.loop = loopBox.checked;
+    nextEl.currentTime = startAt;
+    nextEl.loop = loopBox.checked && !seqPlaying;
     nextEl.style.transition = 'opacity ' + dur + 's linear';
     prevEl.style.transition = 'opacity ' + dur + 's linear';
     nextEl.play().catch(() => { nextEl.muted = true; nextEl.play().catch(() => {}); });
@@ -1172,7 +1395,7 @@
     apply();
   }
   setupRatio(document.getElementById('pvRatio'), document.getElementById('pvCustom'), document.getElementById('pvW'), document.getElementById('pvH'), ar => document.getElementById('pvBox').style.setProperty('--ar', ar), 'sinergetico-vj-ratio-pv');
-  setupRatio(document.getElementById('progRatio'), document.getElementById('progCustom'), document.getElementById('progW'), document.getElementById('progH'), (ar, user) => { progRatio = parseAr(ar); if (user) setCrop(fitCrop(progRatio), true); else fitFormat(); if (!OUTPUT) postOutputs({ t: 'fmt', ratio: progRatio }); }, 'sinergetico-vj-ratio-prog');
+  setupRatio(document.getElementById('progRatio'), document.getElementById('progCustom'), document.getElementById('progW'), document.getElementById('progH'), (ar, user) => { progRatio = parseAr(ar); if (user) setCrop(fitCrop(progRatio), true); else { crop = fitCrop(progRatio); fitFormat(); } if (!OUTPUT) postOutputs({ t: 'fmt', ratio: progRatio }); }, 'sinergetico-vj-ratio-prog');
 
   // ---- Tamaño de los cuadros ----
   const cellSize = document.getElementById('cellSize');
@@ -1190,7 +1413,6 @@
   fade.addEventListener('input', () => { fadeV.textContent = parseFloat(fade.value).toFixed(1) + ' s'; sendOpts(); });
   loopBox.addEventListener('change', () => { vA.loop = vB.loop = pv.loop = loopBox.checked; sendOpts(); });
   audioBox.addEventListener('change', () => { applyAudio(); sendOpts(); });
-  document.getElementById('fsBtn').addEventListener('click', toggleFullscreen);
   stage.addEventListener('dblclick', () => { if (OUTPUT) toggleFullscreen(); });
   out1Btn.addEventListener('click', () => toggleOutput(1));
   out2Btn.addEventListener('click', () => toggleOutput(2));
@@ -1199,6 +1421,7 @@
   setInterval(updateOutBtns, 1000);
 
   document.addEventListener('keydown', (e) => {
+    if (helpModal.style.display === 'flex') { if (e.key === 'Escape') hideHelp(); return; }
     if (OUTPUT) { if (e.key.toLowerCase() === 'f') toggleFullscreen(); return; }
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable) return;
     const k = e.key.toLowerCase();
