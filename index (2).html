@@ -71,6 +71,28 @@
   #seqPanel .seqHead .secTitle { margin-right: 4px; }
   #seqTl { position: relative; height: 12px; margin-top: 6px; background: #333; border-radius: 3px; cursor: pointer; }
   #seqProg { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #7fe0c4; opacity: .6; border-radius: 3px; pointer-events: none; }
+  #seqTl { display: none; }
+  #tlEd { margin: 6px 0; }
+  .tlHeadRow { display: flex; gap: 10px; align-items: center; font-size: 11px; color: #7fe0c4; letter-spacing: .5px; flex-wrap: wrap; }
+  .tlHeadRow input[type=range] { width: 110px; vertical-align: middle; }
+  #tlScroll { overflow-x: auto; background: #161616; border: 1px solid #2a2a2a; border-radius: 4px; }
+  #tlInner { position: relative; padding-bottom: 4px; min-width: 100%; }
+  #tlRuler { position: relative; height: 18px; margin-left: 30px; border-bottom: 1px solid #333; cursor: pointer; font-size: 10px; color: #777; }
+  .tlTick { position: absolute; top: 0; bottom: 0; border-left: 1px solid #3a3a3a; padding-left: 3px; pointer-events: none; }
+  .tlTrack { position: relative; height: 46px; margin: 4px 0 0 30px; background: #1d1d1d; cursor: pointer; }
+  .tlLab { position: absolute; left: -26px; top: 14px; font-size: 10px; color: #888; }
+  .tlBlk { position: absolute; top: 2px; bottom: 2px; background: #2e3b3a center / cover no-repeat; border: 1px solid #4a8; border-radius: 3px; overflow: hidden; cursor: grab; user-select: none; touch-action: none; box-sizing: border-box; }
+  .tlBlk.cur { border-color: #7fe0c4; box-shadow: 0 0 6px #7fe0c4aa; }
+  .tlBlk .t { position: absolute; left: 2px; bottom: 1px; max-width: calc(100% - 12px); background: #000b; padding: 0 3px; border-radius: 2px; overflow: hidden; white-space: nowrap; font-size: 10px; pointer-events: none; }
+  .tlBlk .rz { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: ew-resize; background: #7fe0c4aa; }
+  #tlEd.locked .rz { display: none; }
+  #tlEd.locked .tlBlk { cursor: pointer; }
+  #tlPlayhead { position: absolute; top: 0; bottom: 0; left: 30px; width: 2px; background: #ff5a5a; pointer-events: none; z-index: 6; }
+  .laneTag { font-size: 11px; color: #7fe0c4; margin-top: 4px; letter-spacing: .5px; }
+  #seqLock.on { background: #7a2a2a; border-color: #a33; color: #fff; font-weight: 700; }
+  .locked .x, .locked .add { display: none; }
+  .locked .seqSlot { cursor: default; }
+  #seqList2 { display: flex; gap: 4px; overflow-x: auto; padding: 6px 0; min-height: 74px; }
   #seqList { display: flex; gap: 4px; overflow-x: auto; padding: 6px 0; min-height: 74px; }
   .seqSlot { position: relative; flex: 0 0 120px; height: 64px; background: #262626 center / cover no-repeat; border: 1px solid #333; border-radius: 4px; cursor: pointer; overflow: hidden; font-size: 11px; }
   .seqSlot.cur { border-color: #7fe0c4; box-shadow: 0 0 8px #7fe0c4aa; }
@@ -197,15 +219,28 @@
 <div id="sections"></div>
 <div id="seqPanel">
   <div class="seqHead"><span class="secTitle">SECUENCIA</span>
+    <select id="seqSel" title="Elige la secuencia"></select>
+    <button id="seqNew" title="Crea una secuencia nueva, vacía">+ Nueva secuencia</button>
+    <button id="seqRen" title="Cambia el nombre de esta secuencia">Renombrar</button>
+    <button id="seqDel" title="Borra esta secuencia">Borrar</button>
     <button id="seqPlay" title="Reproduce la secuencia desde el cuadro seleccionado, en orden">▶ Play</button>
     <button id="seqStop" title="Detiene la secuencia (el programa sigue)">■ Parar</button>
     <button id="seqAdd" title="Agrega un cuadro vacío al final">+ Cuadro</button>
-    <button id="seqClear" title="Vacía la secuencia">Vaciar</button>
+    <button id="seqClear" title="Vacía la capa 1 de la secuencia">Vaciar capa 1</button>
+    <button id="seqClear2" title="Vacía la capa 2 de la secuencia">Vaciar capa 2</button>
     <label><input type="checkbox" id="seqLoop"> Repetir secuencia</label>
+    <button id="seqLock" title="Bloquea la secuencia para que no se hagan cambios y la deja en loop">🔓 Bloquear</button>
     <span id="seqInfo" style="color:#888"></span>
   </div>
   <div id="seqTl"><div id="seqProg"></div></div>
+  <div id="tlEd">
+    <div class="tlHeadRow"><span>LÍNEA DE TIEMPO</span> <span style="color:#888">arrastra un cuadro para moverlo · jala su borde derecho para ponerle tiempo · pica la regla para ir a ese punto</span> <label>Zoom <input type="range" id="tlZoom" min="2" max="40" value="10"></label> <span id="tlTotal" style="color:#888"></span></div>
+    <div id="tlScroll"><div id="tlInner"><div id="tlRuler"></div><div class="tlTrack" id="tlTr1"></div><div class="tlTrack" id="tlTr2"></div><div id="tlPlayhead"></div></div></div>
+  </div>
+  <div class="laneTag">CAPA 1 · fondo</div>
   <div id="seqList"></div>
+  <div class="laneTag">CAPA 2 · encima (se reproduce al mismo tiempo)</div>
+  <div id="seqList2"></div>
 </div>
 </div>
 </div>
@@ -229,6 +264,8 @@
     <li><b>Salidas:</b> pica Abrir Salida 1 o 2. Arrastra la ventana a la pantalla Litetek y haz <b>doble clic</b> dentro para pantalla completa. Un clic dentro activa el sonido. En cada salida elige Programa o Preview.</li>
     <li><b>Formato y tamaño:</b> en el PROGRAMA elige 16:9, 4:5, 1:1 o Medidas. Arrastra el video para moverlo, usa − y + o la barra para cambiar su tamaño, y Centrar video lo regresa a su lugar.</li>
     <li><b>2 archivos:</b> pon uno en TAKE, elige otro en el preview y pica <b>+ CAPA 2</b>. En "Mover" elige la capa; arrastra en el program para moverla y rueda del mouse para el tamaño.</li>
+    <li><b>Secuencia con 2 capas:</b> arrastra cuadros a CAPA 1 y a CAPA 2; las dos corren juntas con ▶ Play. <b>🔓 Bloquear</b> congela la secuencia (nadie la cambia) y la deja en loop.</li>
+    <li><b>Línea de tiempo:</b> arrastra los cuadros para ordenarlos, jala su borde derecho para ponerles tiempo y pica la regla para saltar a ese punto. <b>+ Nueva secuencia</b> crea otra y las cambias en la lista.</li>
     <li><b>Secuencia:</b> arrastra cuadros de ARCHIVOS o de speakers a SECUENCIA. ▶ Play los reproduce en orden. Cada cuadro tiene su tiempo (m:ss), y Repetir secuencia la vuelve a empezar. Mueve la barra para ir a un punto; al dar TAKE, el programa arranca desde ahí.</li>
     <li><b>Guardar:</b> guarda la estructura (nombres, detalles, miniaturas y secuencia) en este navegador. Los videos no viajan con el archivo: si lo abres en otra computadora, hay que cargarlos otra vez.</li>
     <li><b>Abajo:</b> Fade es la duración de la transición, Audio enciende el sonido, Repetir al terminar vuelve a empezar el clip, Master es el volumen general y Tamaño cambia el tamaño de los cuadros.</li>
@@ -319,6 +356,9 @@
   let previewId = null;
   let seq = [];
   let seqIdx = -1, seqPlaying = false;
+  let seq2 = [], seq2Idx = -1, seq2Playing = false, seqLocked = false;
+  let sequences = [{ name: 'Secuencia 1', seq: seq, seq2: seq2 }], curSeq = 0;
+  let tlReady = false, tlPps = 10;
   // capa 2 del program: se ve encima de la capa 1, con su propia posición y tamaño
   let l2Id = null, l2Img = false, l2Tf = null, selLayer = 1;
   const L2_TF = { x: 0.25, y: 0.25, s: 0.5 };
@@ -721,6 +761,7 @@
       v.load();
     };
     v.addEventListener('loadeddata', () => {
+      if (isFinite(v.duration) && v.duration > 0) c.vdur = v.duration;
       const t = Math.min(1, (v.duration || 0) / 2);
       if (t > 0) v.currentTime = t; else draw();
     });
@@ -822,7 +863,7 @@
         }))
       }));
       for (const c of cells.values()) if (c.file) await idbPut('f' + c.id, c.file);
-      localStorage.setItem(LS_KEY, JSON.stringify({ days: structure, seq: seq }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ days: structure, seq: seq, seq2: seq2, locked: seqLocked, sequences: (stashSeq(), sequences), cur: curSeq }));
       setStatus('Guardado ' + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }));
     } catch (err) {
       setStatus('No se pudo guardar');
@@ -852,7 +893,19 @@
       cells.forEach(c => { if (c.id > maxId) maxId = c.id; });
       nextId = maxId + 1;
       seq = (Array.isArray(data.seq) ? data.seq : []).map(x => (x && typeof x === 'object') ? x : { id: x, dur: null });
+      seq2 = (Array.isArray(data.seq2) ? data.seq2 : []).map(x => (x && typeof x === 'object') ? x : { id: x, dur: null });
+      seqLocked = !!data.locked;
+      sequences = [{ name: 'Secuencia 1', seq: seq, seq2: seq2 }]; curSeq = 0;
+      if (Array.isArray(data.sequences) && data.sequences.length) {
+        const mp = a => (Array.isArray(a) ? a : []).map(x => (x && typeof x === 'object') ? x : { id: x, dur: null });
+        sequences = data.sequences.map((q, i) => ({ name: (q && q.name) || ('Secuencia ' + (i + 1)), seq: mp(q && q.seq), seq2: mp(q && q.seq2) }));
+        curSeq = Math.min(Math.max(0, +data.cur || 0), sequences.length - 1);
+        seq = sequences[curSeq].seq; seq2 = sequences[curSeq].seq2;
+      }
+      renderSeqSel();
       renderSeq();
+      renderSeq2();
+      applyLock();
       for (const c of cells.values()) {
         if (c.hasFile) {
           const f = await idbGet('f' + c.id);
@@ -1276,12 +1329,13 @@
       const c = it && it.id != null ? cells.get(it.id) : null;
       const el = document.createElement('div');
       el.className = 'seqSlot' + (i === seqIdx ? ' cur' : '') + (c && c.url ? '' : ' empty');
-      el.draggable = !!c;
+      el.draggable = !!c && !seqLocked;
       el.dataset.i = i;
       el.style.backgroundImage = c && c.thumb ? 'url(' + c.thumb + ')' : '';
       el.innerHTML = '<input class="dur" title="Tiempo m:ss (vacío = completo)"><span class="n"></span><button class="x" title="Quitar de la secuencia">✕</button>';
       const dIn = el.querySelector('.dur');
       dIn.value = it && it.dur != null ? fmtDur(it.dur) : '';
+      dIn.disabled = seqLocked;
       dIn.placeholder = c && isImg(c) ? fmtDur(IMG_DUR) : 'completo';
       el.querySelector('.n').textContent = (i + 1) + '. ' + (c ? (c.name || 'sin archivo') : 'vacío');
       seqList.appendChild(el);
@@ -1292,6 +1346,7 @@
     seqList.appendChild(add);
     seqInfo.textContent = seq.filter(it => it && it.id != null).length + ' cuadros';
     updateSeqBar();
+    renderTimeline();
   }
   function updateSeqBar() {
     const n = seq.length;
@@ -1305,6 +1360,7 @@
       r = (seqIdx + frac) / n;
     }
     seqProg.style.width = (r * 100) + '%';
+    updateTlHead();
   }
   function playSeqFrom(i) {
     clearTimeout(seqTimer);
@@ -1374,27 +1430,30 @@
     v.addEventListener('timeupdate', () => { if (seqPlaying && progVid() === v) updateSeqBar(); });
   });
   pv.addEventListener('timeupdate', () => { if (!seqPlaying) updateSeqBar(); });
-  document.getElementById('seqPlay').addEventListener('click', () => playSeqFrom(Math.max(0, seqIdx)));
-  document.getElementById('seqStop').addEventListener('click', stopSeq);
-  document.getElementById('seqAdd').addEventListener('click', () => { seq.push({ id: null, dur: null }); renderSeq(); });
-  document.getElementById('seqClear').addEventListener('click', () => { seq = []; seqIdx = -1; stopSeq(); });
+  document.getElementById('seqPlay').addEventListener('click', () => { playSeqFrom(Math.max(0, seqIdx)); if (anySeq2Playable()) playSeq2From(Math.max(0, seq2Idx)); });
+  document.getElementById('seqStop').addEventListener('click', () => { stopSeq(); stopSeq2(); });
+  document.getElementById('seqAdd').addEventListener('click', () => { if (seqLocked) return; seq.push({ id: null, dur: null }); renderSeq(); });
+  document.getElementById('seqClear').addEventListener('click', () => { if (seqLocked) return; seq = []; seqIdx = -1; stopSeq(); });
   seqList.addEventListener('change', (e) => {
-    if (!e.target.classList.contains('dur')) return;
+    if (seqLocked || !e.target.classList.contains('dur')) return;
     const i = +e.target.closest('.seqSlot').dataset.i;
     if (seq[i]) seq[i].dur = parseDur(e.target.value);
     renderSeq();
   });
   seqList.addEventListener('dragover', (e) => {
+    if (seqLocked) return;
     const t = e.dataTransfer.types;
     if (t.includes('application/x-cell') || t.includes('application/x-seq')) e.preventDefault();
   });
   seqList.addEventListener('dragstart', (e) => {
+    if (seqLocked) { e.preventDefault(); return; }
     const slot = e.target.closest('.seqSlot');
     if (!slot || slot.dataset.i === undefined) return;
     e.dataTransfer.setData('application/x-seq', slot.dataset.i);
     e.dataTransfer.effectAllowed = 'move';
   });
   seqList.addEventListener('drop', (e) => {
+    if (seqLocked) return;
     const cellData = e.dataTransfer.getData('application/x-cell');
     const seqData = e.dataTransfer.getData('application/x-seq');
     if (!cellData && !seqData) return;
@@ -1418,6 +1477,7 @@
     if (!slot || slot.dataset.i === undefined) return;
     const i = +slot.dataset.i;
     if (e.target.closest('.x')) {
+      if (seqLocked) return;
       seq.splice(i, 1);
       if (seqIdx >= seq.length) seqIdx = seq.length - 1;
       renderSeq();
@@ -1449,6 +1509,385 @@
     try { seqTl.releasePointerCapture(e.pointerId); } catch (err) {}
   });
   renderSeq();
+
+  // ---- Secuencia capa 2: corre al mismo tiempo, encima de la capa 1 ----
+  const seqList2 = document.getElementById('seqList2');
+  let seq2Timer = null;
+  function seq2CellAt(i) { const it = seq2[i]; return it && it.id != null ? (cells.get(it.id) || null) : null; }
+  function seq2Playable(i) { const c = seq2CellAt(i); return !!(c && c.url); }
+  function anySeq2Playable() { return seq2.some((_, j) => seq2Playable(j)); }
+  function renderSeq2() {
+    seqList2.innerHTML = '';
+    seq2.forEach((it, i) => {
+      const c = it && it.id != null ? cells.get(it.id) : null;
+      const el = document.createElement('div');
+      el.className = 'seqSlot' + (i === seq2Idx ? ' cur' : '') + (c && c.url ? '' : ' empty');
+      el.draggable = !!c && !seqLocked;
+      el.dataset.i = i;
+      el.style.backgroundImage = c && c.thumb ? 'url(' + c.thumb + ')' : '';
+      el.innerHTML = '<input class="dur" title="Tiempo m:ss (vacío = completo)"><span class="n"></span><button class="x" title="Quitar de la secuencia">✕</button>';
+      const dIn = el.querySelector('.dur');
+      dIn.value = it && it.dur != null ? fmtDur(it.dur) : '';
+      dIn.disabled = seqLocked;
+      dIn.placeholder = c && isImg(c) ? fmtDur(IMG_DUR) : 'completo';
+      el.querySelector('.n').textContent = (i + 1) + '. ' + (c ? (c.name || 'sin archivo') : 'vacío');
+      seqList2.appendChild(el);
+    });
+    const add = document.createElement('div');
+    add.className = 'seqSlot add';
+    add.textContent = '+ arrastra aquí';
+    seqList2.appendChild(add);
+    renderTimeline();
+  }
+  function playSeq2From(i) {
+    clearTimeout(seq2Timer);
+    let k = i;
+    while (k < seq2.length && !seq2Playable(k)) k++;
+    if (k >= seq2.length) {
+      if (seqLoopBox.checked && anySeq2Playable()) { playSeq2From(0); return; }
+      stopSeq2();
+      return;
+    }
+    seq2Playing = true;
+    seq2Idx = k;
+    const c = seq2CellAt(k);
+    const tf = l2Tf ? Object.assign({}, l2Tf) : Object.assign({}, L2_TF);
+    sendOpts();
+    postOutputs({ t: 'play2', id: c.id, tf: tf, start: 0 });
+    trigger2(c, tf, 0);
+    const limit = seq2[k].dur != null ? seq2[k].dur : (isImg(c) ? IMG_DUR : null);
+    if (limit) seq2Timer = setTimeout(() => playSeq2From(seq2Idx + 1), limit * 1000);
+    renderSeq2();
+  }
+  function stopSeq2() { clearTimeout(seq2Timer); seq2Playing = false; renderSeq2(); }
+  vC.addEventListener('ended', () => { if (!OUTPUT && seq2Playing) playSeq2From(seq2Idx + 1); });
+  document.getElementById('seqClear2').addEventListener('click', () => { if (seqLocked) return; seq2 = []; seq2Idx = -1; stopSeq2(); });
+  seqList2.addEventListener('change', (e) => {
+    if (seqLocked || !e.target.classList.contains('dur')) return;
+    const i = +e.target.closest('.seqSlot').dataset.i;
+    if (seq2[i]) seq2[i].dur = parseDur(e.target.value);
+    renderSeq2();
+  });
+  seqList2.addEventListener('dragover', (e) => {
+    if (seqLocked) return;
+    const t = e.dataTransfer.types;
+    if (t.includes('application/x-cell') || t.includes('application/x-seq2')) e.preventDefault();
+  });
+  seqList2.addEventListener('dragstart', (e) => {
+    if (seqLocked) { e.preventDefault(); return; }
+    const slot = e.target.closest('.seqSlot');
+    if (!slot || slot.dataset.i === undefined) return;
+    e.dataTransfer.setData('application/x-seq2', slot.dataset.i);
+    e.dataTransfer.effectAllowed = 'move';
+  });
+  seqList2.addEventListener('drop', (e) => {
+    if (seqLocked) return;
+    const cellData = e.dataTransfer.getData('application/x-cell');
+    const seqData = e.dataTransfer.getData('application/x-seq2');
+    if (!cellData && !seqData) return;
+    e.preventDefault();
+    const slot = e.target.closest('.seqSlot');
+    const isAdd = !slot || slot.classList.contains('add') || slot.dataset.i === undefined;
+    const idx = isAdd ? -1 : +slot.dataset.i;
+    if (cellData) {
+      const id = +cellData;
+      const item = { id: id, dur: defaultDur(cells.get(id)) };
+      if (isAdd) seq2.push(item); else seq2[idx] = item;
+    } else {
+      const [moved] = seq2.splice(+seqData, 1);
+      if (isAdd) seq2.push(moved); else seq2.splice(idx, 0, moved);
+    }
+    renderSeq2();
+  });
+  seqList2.addEventListener('click', (e) => {
+    if (e.target.closest('.dur')) return;
+    const slot = e.target.closest('.seqSlot');
+    if (!slot || slot.dataset.i === undefined) return;
+    const i = +slot.dataset.i;
+    if (e.target.closest('.x')) {
+      if (seqLocked) return;
+      seq2.splice(i, 1);
+      if (seq2Idx >= seq2.length) seq2Idx = seq2.length - 1;
+      renderSeq2();
+      return;
+    }
+    seq2Idx = i;
+    renderSeq2();
+  });
+  seqList2.addEventListener('dblclick', (e) => {
+    if (e.target.closest('.dur') || e.target.closest('.x')) return;
+    const slot = e.target.closest('.seqSlot');
+    if (!slot || slot.dataset.i === undefined) return;
+    playSeq2From(+slot.dataset.i);
+  });
+  // Bloquear: nadie puede cambiar la secuencia y se queda en loop
+  const seqLockBtn = document.getElementById('seqLock');
+  function applyLock() {
+    seqLockBtn.classList.toggle('on', seqLocked);
+    seqLockBtn.textContent = seqLocked ? '🔒 Bloqueada' : '🔓 Bloquear';
+    seqList.classList.toggle('locked', seqLocked);
+    seqList2.classList.toggle('locked', seqLocked);
+    document.getElementById('tlEd').classList.toggle('locked', seqLocked);
+    ['seqAdd', 'seqClear', 'seqClear2', 'seqNew', 'seqRen', 'seqDel'].forEach(id => { document.getElementById(id).disabled = seqLocked; });
+    renderSeq();
+    renderSeq2();
+  }
+  seqLockBtn.addEventListener('click', () => {
+    seqLocked = !seqLocked;
+    if (seqLocked) seqLoopBox.checked = true;
+    applyLock();
+  });
+  renderSeq2();
+  applyLock();
+
+  // ---- Secuencias (varias) ----
+  const seqSel = document.getElementById('seqSel');
+  function stashSeq() { sequences[curSeq].seq = seq; sequences[curSeq].seq2 = seq2; }
+  function renderSeqSel() {
+    seqSel.innerHTML = '';
+    sequences.forEach((q, i) => { const o = document.createElement('option'); o.value = i; o.textContent = q.name; seqSel.appendChild(o); });
+    seqSel.value = curSeq;
+  }
+  function switchSeq(i) {
+    stopSeq(); stopSeq2(); stashSeq();
+    curSeq = i; seq = sequences[i].seq; seq2 = sequences[i].seq2;
+    seqIdx = -1; seq2Idx = -1;
+    renderSeqSel(); renderSeq(); renderSeq2();
+  }
+  seqSel.addEventListener('change', () => switchSeq(+seqSel.value));
+  document.getElementById('seqNew').addEventListener('click', () => {
+    if (seqLocked) return;
+    const name = prompt('Nombre de la nueva secuencia:', 'Secuencia ' + (sequences.length + 1));
+    if (name === null) return;
+    stashSeq();
+    sequences.push({ name: name.trim() || ('Secuencia ' + (sequences.length + 1)), seq: [], seq2: [] });
+    switchSeq(sequences.length - 1);
+  });
+  document.getElementById('seqRen').addEventListener('click', () => {
+    if (seqLocked) return;
+    const name = prompt('Nuevo nombre:', sequences[curSeq].name);
+    if (name === null || !name.trim()) return;
+    sequences[curSeq].name = name.trim();
+    renderSeqSel();
+  });
+  document.getElementById('seqDel').addEventListener('click', () => {
+    if (seqLocked) return;
+    if (!confirm('¿Borrar la secuencia "' + sequences[curSeq].name + '"?')) return;
+    stopSeq(); stopSeq2();
+    if (sequences.length === 1) sequences[0] = { name: sequences[0].name, seq: [], seq2: [] };
+    else { sequences.splice(curSeq, 1); curSeq = Math.max(0, curSeq - 1); }
+    seq = sequences[curSeq].seq; seq2 = sequences[curSeq].seq2;
+    seqIdx = -1; seq2Idx = -1;
+    renderSeqSel(); renderSeq(); renderSeq2();
+  });
+
+  // ---- Línea de tiempo editable ----
+  const tlScroll = document.getElementById('tlScroll');
+  const tlInner = document.getElementById('tlInner');
+  const tlRuler = document.getElementById('tlRuler');
+  const tlTr = [null, document.getElementById('tlTr1'), document.getElementById('tlTr2')];
+  const tlPlay = document.getElementById('tlPlayhead');
+  const tlTotalEl = document.getElementById('tlTotal');
+  const laneArr = l => (l === 1 ? seq : seq2);
+  function getVdur(c) {
+    if (!c || !c.url || isImg(c)) return 0;
+    if (c.vdur) return c.vdur;
+    if (!c._vdurLoading) {
+      c._vdurLoading = true;
+      const v = document.createElement('video');
+      v.preload = 'metadata'; v.muted = true; v.src = c.url;
+      v.addEventListener('loadedmetadata', () => {
+        if (isFinite(v.duration)) c.vdur = v.duration;
+        v.removeAttribute('src'); v.load();
+        renderTimeline();
+      });
+    }
+    return 0;
+  }
+  function effDur(it) {
+    const c = it && it.id != null ? cells.get(it.id) : null;
+    if (!c || !c.url) return 0;
+    if (it.dur != null) return it.dur;
+    if (isImg(c)) return IMG_DUR;
+    return getVdur(c) || 10;
+  }
+  function laneInfo(arr) {
+    const starts = [], durs = [];
+    let t = 0;
+    arr.forEach((it, i) => { const d = effDur(it); starts[i] = t; durs[i] = d; t += d; });
+    return { starts: starts, durs: durs, total: t };
+  }
+  function itemAtTime(arr, t) {
+    const info = laneInfo(arr);
+    for (let k = 0; k < arr.length; k++) {
+      if (info.durs[k] && t < info.starts[k] + info.durs[k]) return { k: k, frac: (t - info.starts[k]) / info.durs[k] };
+    }
+    return null;
+  }
+  function renderTimeline() {
+    if (!tlReady) return;
+    const pps = tlPps;
+    const info = [null, laneInfo(seq), laneInfo(seq2)];
+    const total = Math.max(info[1].total, info[2].total, 30);
+    const w = Math.ceil(total * pps) + 60;
+    tlInner.style.width = (w + 30) + 'px';
+    tlRuler.style.width = w + 'px';
+    const step = pps >= 20 ? 5 : pps >= 8 ? 10 : pps >= 4 ? 30 : 60;
+    let h = '';
+    for (let sec = 0; sec <= total + step; sec += step) h += '<div class="tlTick" style="left:' + (sec * pps) + 'px">' + fmtDur(sec) + '</div>';
+    tlRuler.innerHTML = h;
+    [1, 2].forEach(l => {
+      const el = tlTr[l], arr = laneArr(l), inf = info[l];
+      el.style.width = w + 'px';
+      el.innerHTML = '<span class="tlLab">C' + l + '</span>';
+      arr.forEach((it, i) => {
+        const d = inf.durs[i];
+        if (!d) return;
+        const c = cells.get(it.id);
+        const b = document.createElement('div');
+        b.className = 'tlBlk' + (i === (l === 1 ? seqIdx : seq2Idx) ? ' cur' : '');
+        b.dataset.i = i; b.dataset.l = l;
+        b.style.left = (inf.starts[i] * pps) + 'px';
+        b.style.width = Math.max(4, d * pps) + 'px';
+        if (c && c.thumb) b.style.backgroundImage = 'url(' + c.thumb + ')';
+        b.innerHTML = '<span class="t"></span><div class="rz" title="Jala para cambiar el tiempo"></div>';
+        b.querySelector('.t').textContent = ((c && c.name) || '') + ' · ' + fmtDur(d);
+        el.appendChild(b);
+      });
+    });
+    tlTotalEl.textContent = 'Capa 1: ' + fmtDur(info[1].total) + ' · Capa 2: ' + fmtDur(info[2].total);
+    updateTlHead();
+  }
+  function updateTlHead() {
+    if (!tlReady) return;
+    let t = 0;
+    if (seqIdx >= 0 && seqIdx < seq.length) {
+      const info = laneInfo(seq);
+      t = info.starts[seqIdx] || 0;
+      let within = 0;
+      if (seqPlaying) within = segLimit ? segElapsed() : Math.max(0, ((progVid() || {}).currentTime || 0) - segOffset);
+      else { const c = seqCellAt(seqIdx); if (c && !isImg(c) && previewId === c.id) within = pv.currentTime || 0; }
+      t += Math.min(within, info.durs[seqIdx] || 0);
+    }
+    const x = 30 + t * tlPps;
+    tlPlay.style.left = x + 'px';
+    if (seqPlaying) {
+      const sl = tlScroll.scrollLeft;
+      if (x > sl + tlScroll.clientWidth - 30 || x < sl) tlScroll.scrollLeft = Math.max(0, x - 40);
+    }
+  }
+  document.getElementById('tlZoom').addEventListener('input', (e) => { tlPps = +e.target.value; renderTimeline(); });
+  function tlScrubTo(e) {
+    const rect = tlRuler.getBoundingClientRect();
+    const t = Math.max(0, (e.clientX - rect.left) / tlPps);
+    const a1 = itemAtTime(seq, t), a2 = itemAtTime(seq2, t);
+    if (seqPlaying || seq2Playing) {
+      if (a1) playSeqFrom(a1.k);
+      if (a2) playSeq2From(a2.k);
+      return;
+    }
+    if (a2) seq2Idx = a2.k;
+    if (a1) { seqIdx = a1.k; seekSeqRatio((a1.k + Math.min(a1.frac, 0.999) + 1e-6) / seq.length); }
+    else renderSeq2();
+  }
+  let tlDrag = null;
+  tlInner.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    const blk = e.target.closest('.tlBlk');
+    if (blk) {
+      const l = +blk.dataset.l, i = +blk.dataset.i, arr = laneArr(l);
+      tlDrag = { kind: (e.target.closest('.rz') && !seqLocked) ? 'rz' : 'mv', blk: blk, l: l, i: i, arr: arr, item: arr[i], x0: e.clientX, moved: false, d0: effDur(arr[i]), nd: null };
+      blk.setPointerCapture(e.pointerId);
+      e.preventDefault();
+      return;
+    }
+    if (e.target.closest('#tlRuler') || e.target.closest('.tlTrack')) {
+      tlDrag = { kind: 'scrub' };
+      tlInner.setPointerCapture(e.pointerId);
+      tlScrubTo(e);
+      e.preventDefault();
+    }
+  });
+  tlInner.addEventListener('pointermove', (e) => {
+    if (!tlDrag) return;
+    if (tlDrag.kind === 'scrub') { if (!seqPlaying && !seq2Playing) tlScrubTo(e); return; }
+    const dx = e.clientX - tlDrag.x0;
+    if (Math.abs(dx) > 4) tlDrag.moved = true;
+    if (tlDrag.kind === 'rz') {
+      let nd = Math.max(0.5, tlDrag.d0 + dx / tlPps);
+      if (!e.shiftKey) nd = Math.max(1, Math.round(nd));
+      tlDrag.nd = nd;
+      tlDrag.blk.style.width = Math.max(4, nd * tlPps) + 'px';
+      tlDrag.blk.querySelector('.t').textContent = fmtDur(nd);
+    } else if (tlDrag.moved && !seqLocked) {
+      tlDrag.blk.style.transform = 'translateX(' + dx + 'px)';
+      tlDrag.blk.style.zIndex = 5;
+      tlDrag.blk.style.opacity = 0.8;
+    }
+  });
+  const tlEnd = (e) => {
+    const d = tlDrag;
+    tlDrag = null;
+    if (!d || d.kind === 'scrub') return;
+    try { d.blk.releasePointerCapture(e.pointerId); } catch (err) {}
+    if (d.kind === 'rz') {
+      if (d.nd != null && !seqLocked) d.item.dur = d.nd;
+      renderSeq(); renderSeq2();
+      return;
+    }
+    if (d.moved && !seqLocked) {
+      const dx = e.clientX - d.x0;
+      const info = laneInfo(d.arr);
+      const center = (info.starts[d.i] + info.durs[d.i] / 2) * tlPps + dx;
+      let to = d.arr.length;
+      for (let j = 0; j < d.arr.length; j++) {
+        if (j === d.i || !info.durs[j]) continue;
+        if ((info.starts[j] + info.durs[j] / 2) * tlPps > center) { to = j; break; }
+      }
+      const cur = d.l === 1 ? seq[seqIdx] : seq2[seq2Idx];
+      d.arr.splice(d.i, 1);
+      if (to > d.i) to--;
+      d.arr.splice(to, 0, d.item);
+      if (d.l === 1) seqIdx = seq.indexOf(cur); else seq2Idx = seq2.indexOf(cur);
+      renderSeq(); renderSeq2();
+      return;
+    }
+    if (!d.moved) {
+      const c = d.l === 1 ? seqCellAt(d.i) : seq2CellAt(d.i);
+      if (d.l === 1) seqIdx = d.i; else seq2Idx = d.i;
+      if (c && c.url) setPreview(c);
+      renderSeq(); renderSeq2();
+    }
+  };
+  tlInner.addEventListener('pointerup', tlEnd);
+  tlInner.addEventListener('pointercancel', tlEnd);
+  tlInner.addEventListener('dblclick', (e) => {
+    const blk = e.target.closest('.tlBlk');
+    if (!blk) return;
+    if (+blk.dataset.l === 1) playSeqFrom(+blk.dataset.i); else playSeq2From(+blk.dataset.i);
+  });
+  [1, 2].forEach(l => {
+    const el = tlTr[l];
+    el.addEventListener('dragover', (e) => { if (!seqLocked && e.dataTransfer.types.includes('application/x-cell')) e.preventDefault(); });
+    el.addEventListener('drop', (e) => {
+      if (seqLocked) return;
+      const data = e.dataTransfer.getData('application/x-cell');
+      if (!data) return;
+      e.preventDefault();
+      const id = +data, arr = laneArr(l), info = laneInfo(arr);
+      const x = e.clientX - el.getBoundingClientRect().left;
+      let to = arr.length;
+      for (let j = 0; j < arr.length; j++) {
+        if (!info.durs[j]) continue;
+        if ((info.starts[j] + info.durs[j] / 2) * tlPps > x) { to = j; break; }
+      }
+      arr.splice(to, 0, { id: id, dur: defaultDur(cells.get(id)) });
+      renderSeq(); renderSeq2();
+    });
+  });
+  tlReady = true;
+  renderSeqSel();
+  renderTimeline();
 
   // ---- Controles de reproducción: preview y programa ----
   document.querySelectorAll('[data-x]').forEach(btn => {
@@ -1543,7 +1982,7 @@
     applyTf(el, l2Tf);
     if (!img) {
       el.currentTime = startAt || 0;
-      el.loop = loopBox.checked;
+      el.loop = loopBox.checked && !seq2Playing;
       el.muted = !audioBox.checked;
       el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
     }
