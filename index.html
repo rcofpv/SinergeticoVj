@@ -79,6 +79,13 @@
   .seqSlot .n { position: absolute; left: 3px; bottom: 2px; right: 20px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #000a; padding: 0 3px; border-radius: 2px; }
   .seqSlot .x { position: absolute; top: 2px; right: 2px; background: #000a; border: none; color: #ccc; padding: 0 4px; border-radius: 3px; cursor: pointer; }
   body.salida #seqPanel { display: none; }
+  #out img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
+  #fmtBox img { object-fit: cover !important; }
+  #pvImgOut { display: none; }
+  #out.isPv #iA, #out.isPv #iB { opacity: 0 !important; }
+  #out.isPv #pvImgOut { opacity: 1; }
+  #pvImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; }
+  .seqSlot .dur { position: absolute; left: 3px; top: 3px; width: 56px; font-size: 11px; background: #000a; color: #ddd; border: 1px solid #555; border-radius: 2px; padding: 0 3px; }
   .xport { display: flex; gap: 4px; align-items: center; }
   .xport button { font-size: 12px; padding: 2px 8px; min-width: 34px; }
   body.salida .xport { display: none; }
@@ -159,7 +166,7 @@
     <div class="tag">PREVIEW</div>
     <div class="xport"><button data-x="pv-back" title="Regresa 10 segundos">⏪ 10</button><button data-x="pv-play" title="Reproducir">▶</button><button data-x="pv-pause" title="Pausa">⏸</button><button data-x="pv-fwd" title="Adelanta 10 segundos">10 ⏩</button></div>
     <div class="ratioBar"><label>Formato <select id="pvRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="pvCustom" style="display:none"><input id="pvW" type="number" min="1" value="1920"> x <input id="pvH" type="number" min="1" value="1080"> px</span></div>
-    <div class="box" id="pvBox"><video id="pv" muted playsinline></video></div>
+    <div class="box" id="pvBox"><video id="pv" muted playsinline></video><img id="pvImg" alt=""></div>
     <div class="cap" id="pvName"></div>
     <div class="tl" id="tl"><div id="tlProg"></div><div id="tlHead"></div><div id="tlTip"><canvas id="tlCanvas" width="160" height="90"></canvas><span id="tlTime"></span></div></div>
     <div class="cap" id="tlLabel">0:00 / 0:00</div>
@@ -171,7 +178,7 @@
     <div class="tag">PROGRAMA</div>
     <div class="xport"><button data-x="prog-back" title="Regresa 10 segundos">⏪ 10</button><button data-x="prog-play" title="Reproducir">▶</button><button data-x="prog-pause" title="Pausa">⏸</button><button data-x="prog-fwd" title="Adelanta 10 segundos">10 ⏩</button></div>
     <div class="ratioBar"><label>Formato <select id="progRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="progCustom" style="display:none"><input id="progW" type="number" min="1" value="1920"> x <input id="progH" type="number" min="1" value="1080"> px</span> <button id="tfReset" title="Vuelve el video al centro y a su tamaño normal">Centrar video</button> <button id="editCropBtn" style="display:none" title="Muestra los puntos para cambiar el corte y el tamaño">Editar corte</button> <button id="resetCropBtn" style="display:none" title="Vuelve el corte al formato elegido, centrado">Restablecer corte</button></div>
-    <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video></div></div></div><div id="tfHandle" title="Arrastra para cambiar el tamaño"></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
+    <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video><img id="iA" alt=""><img id="iB" alt=""><img id="pvImgOut" alt=""></div></div></div><div id="tfHandle" title="Arrastra para cambiar el tamaño"></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
     <div class="tl" id="ptl"><div id="ptlProg"></div><div id="ptlHead"></div></div>
     <div class="cap" id="ptlLabel">0:00 / 0:00</div>
     <div class="tfRow" id="tfRow"><button id="tfMinus" title="Achicar el video">−</button><input id="tfScale" type="range" min="10" max="400" step="1" value="100" title="Tamaño del video"><button id="tfPlus" title="Agrandar el video">+</button><span id="tfScaleV">100%</span></div>
@@ -188,6 +195,7 @@
     <button id="seqStop" title="Detiene la secuencia (el programa sigue)">■ Parar</button>
     <button id="seqAdd" title="Agrega un cuadro vacío al final">+ Cuadro</button>
     <button id="seqClear" title="Vacía la secuencia">Vaciar</button>
+    <label><input type="checkbox" id="seqLoop"> Repetir secuencia</label>
     <span id="seqInfo" style="color:#888"></span>
   </div>
   <div id="seqTl"><div id="seqProg"></div></div>
@@ -208,13 +216,13 @@
 <div id="helpModal"><div class="helpBox">
   <h2>Bienvenidos a Sinergéticos VJ, el disparador de visuales del Club</h2>
   <ol>
-    <li><b>Cargar videos:</b> haz clic en un cuadro vacío de CORTINILLAS o VIDEOS DE SPEAKER y elige el video. Con el ✎ le pones nombre y detalles.</li>
+    <li><b>Cargar:</b> haz clic en un cuadro vacío de ARCHIVOS o VIDEOS DE SPEAKER y elige un video o una imagen. Las imágenes duran 5:00 por defecto. Con el ✎ le pones nombre y detalles.</li>
     <li><b>Preview:</b> un clic en un cuadro lo manda al PREVIEW para revisarlo antes de sacarlo.</li>
     <li><b>TAKE:</b> pasa el preview al PROGRAMA con la transición. También sirve doble clic en un cuadro, Enter o Espacio.</li>
     <li><b>Quitar y blackout:</b> QUITAR PROGRAMA (Q) saca de inmediato lo que está en el programa. Blackout (B) oscurece la salida.</li>
     <li><b>Salidas:</b> pica Abrir Salida 1 o 2. Arrastra la ventana a la pantalla Litetek y haz <b>doble clic</b> dentro para pantalla completa. Un clic dentro activa el sonido. En cada salida elige Programa o Preview.</li>
     <li><b>Formato y tamaño:</b> en el PROGRAMA elige 16:9, 4:5, 1:1 o Medidas. Arrastra el video para moverlo, usa − y + o la barra para cambiar su tamaño, y Centrar video lo regresa a su lugar.</li>
-    <li><b>Secuencia:</b> arrastra cuadros de cortinillas o de speakers a SECUENCIA. ▶ Play los reproduce en orden, uno tras otro. Mueve la barra para ir a un punto; al dar TAKE, el programa arranca desde ahí. + Cuadro agrega espacios para alargarla.</li>
+    <li><b>Secuencia:</b> arrastra cuadros de ARCHIVOS o de speakers a SECUENCIA. ▶ Play los reproduce en orden. Cada cuadro tiene su tiempo (m:ss), y Repetir secuencia la vuelve a empezar. Mueve la barra para ir a un punto; al dar TAKE, el programa arranca desde ahí.</li>
     <li><b>Guardar:</b> guarda la estructura (nombres, detalles, miniaturas y secuencia) en este navegador. Los videos no viajan con el archivo: si lo abres en otra computadora, hay que cargarlos otra vez.</li>
     <li><b>Abajo:</b> Fade es la duración de la transición, Audio enciende el sonido, Repetir al terminar vuelve a empezar el clip, Master es el volumen general y Tamaño cambia el tamaño de los cuadros.</li>
   </ol>
@@ -224,7 +232,7 @@
   </div>
 </div></div>
 <div id="modal"><div class="card"><div class="tag">NOMBRE Y DETALLES DEL VIDEO</div><input id="mName" placeholder="Nombre del video"><textarea id="mDetails" placeholder="Detalles: duración, tema, cuándo usarlo, notas"></textarea><div class="row"><button id="mCancel">Cancelar</button><button id="mSave" class="on">Guardar</button></div></div></div>
-<input type="file" id="picker" accept="video/*" style="display:none">
+<input type="file" id="picker" accept="video/*,image/*" style="display:none">
 <video id="thumbV" muted playsinline preload="auto" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none"></video>
 
 <script>
@@ -238,8 +246,11 @@
   const out = document.getElementById('out');
   const vA = document.getElementById('vA');
   const vB = document.getElementById('vB');
+  const iA = document.getElementById('iA');
+  const iB = document.getElementById('iB');
   const pv = document.getElementById('pv');
   const pvName = document.getElementById('pvName');
+  const pvImg = document.getElementById('pvImg');
   const progName = document.getElementById('progName');
   const fade = document.getElementById('fade');
   const fadeV = document.getElementById('fadeV');
@@ -281,6 +292,7 @@
   const role1 = document.getElementById('role1');
   const role2 = document.getElementById('role2');
   const pvOut = document.getElementById('pvOut');
+  const pvImgOut = document.getElementById('pvImgOut');
   const outRole = { 1: 'programa', 2: 'preview' };
   function postRole(n) { if (isOpen(n)) outWins[n].postMessage({ t: 'role', role: outRole[n] }, '*'); }
   const out2Btn = document.getElementById('out2Btn');
@@ -310,7 +322,7 @@
   }
   function addRows(sec, n) { for (let k = 0; k < n * COLS; k++) sec.cells.push(newCell()); }
   function newSection(name) { const s = { name, cells: [] }; addRows(s, 2); return s; }
-  function newDay(n) { return { name: 'Día ' + n, sections: [newSection('CORTINILLAS'), newSection('VIDEOS DE SPEAKER')] }; }
+  function newDay(n) { return { name: 'Día ' + n, sections: [newSection('ARCHIVOS'), newSection('VIDEOS DE SPEAKER')] }; }
 
   // ---- Salidas: ventanas aparte que reciben el programa ----
   const outWins = { 1: null, 2: null };
@@ -378,6 +390,7 @@
         if (!c) { c = { id: m.id, url: null, name: '', el: null }; cells.set(m.id, c); }
         if (c.url) URL.revokeObjectURL(c.url);
         c.url = URL.createObjectURL(m.file);
+        c.file = m.file;
         c.name = m.name;
         break;
       }
@@ -411,7 +424,15 @@
         break;
       case 'pvSet': {
         const c = cells.get(m.id);
-        if (c && c.url) { pvOut.src = c.url; pvOut.currentTime = 0; pvOut.muted = true; pvOut.loop = m.loop; pvOut.play().catch(() => {}); }
+        if (c && c.url) {
+          if (isImg(c)) {
+            pvOut.pause(); pvOut.removeAttribute('src'); pvOut.load();
+            pvImgOut.src = c.url; pvImgOut.style.display = 'block';
+          } else {
+            pvImgOut.removeAttribute('src'); pvImgOut.style.display = 'none';
+            pvOut.src = c.url; pvOut.currentTime = 0; pvOut.muted = true; pvOut.loop = m.loop; pvOut.play().catch(() => {});
+          }
+        }
         break;
       }
       case 'pvSeek':
@@ -423,6 +444,7 @@
         break;
       case 'pvClear':
         pvOut.pause(); pvOut.removeAttribute('src'); pvOut.load();
+        pvImgOut.removeAttribute('src'); pvImgOut.style.display = 'none';
         break;
       case 'fmt': {
         progRatio = m.ratio;
@@ -585,7 +607,7 @@
     el.addEventListener('drop', (e) => {
       e.preventDefault();
       el.classList.remove('dragover');
-      const f = [...e.dataTransfer.files].find(f => f.type.startsWith('video/'));
+      const f = [...e.dataTransfer.files].find(f => f.type.startsWith('video/') || f.type.startsWith('image/'));
       if (f) loadFile(c, f);
     });
     el.querySelector('.edit').addEventListener('click', (e) => { e.stopPropagation(); if (c.url) openEditor(c); });
@@ -642,6 +664,20 @@
 
   function makeThumb(c) {
     const url = c.url;
+    if (c.file && c.file.type && c.file.type.startsWith('image/')) {
+      const im = new Image();
+      im.onload = () => {
+        try {
+          const cv = document.createElement('canvas');
+          cv.width = 160;
+          cv.height = 90;
+          cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+          if (c.url === url) { c.thumb = cv.toDataURL('image/jpeg', 0.7); renderAll(); }
+        } catch (err) {}
+      };
+      im.src = url;
+      return;
+    }
     const v = document.createElement('video');
     v.muted = true;
     v.playsInline = true;
@@ -781,7 +817,7 @@
       days = data.days.map(d => ({
         name: d.name || 'Día',
         sections: (d.sections || []).map(s => ({
-          name: s.name || 'SECCIÓN',
+          name: s.name === 'CORTINILLAS' ? 'ARCHIVOS' : (s.name || 'SECCIÓN'),
           cells: (s.cells || []).map(sc => {
             const c = { id: sc.id, url: null, name: sc.name || '', details: sc.details || '', thumb: sc.thumb || null, file: null, el: null, hasFile: !!sc.hasFile, tf: sc.tf || null };
             cells.set(c.id, c);
@@ -792,7 +828,7 @@
       let maxId = 0;
       cells.forEach(c => { if (c.id > maxId) maxId = c.id; });
       nextId = maxId + 1;
-      seq = Array.isArray(data.seq) ? data.seq : [];
+      seq = (Array.isArray(data.seq) ? data.seq : []).map(x => (x && typeof x === 'object') ? x : { id: x, dur: null });
       renderSeq();
       for (const c of cells.values()) {
         if (c.hasFile) {
@@ -817,11 +853,17 @@
   function setPreview(c) {
     if (!c.url) return;
     previewId = c.id;
-    pv.src = c.url;
-    pv.loop = loopBox.checked;
-    pv.currentTime = 0;
-    pv.play().catch(() => {});
-    thumbV.src = c.url;
+    if (isImg(c)) {
+      pv.pause(); pv.removeAttribute('src'); pv.load();
+      pvImg.src = c.url; pvImg.style.display = 'block';
+    } else {
+      pvImg.removeAttribute('src'); pvImg.style.display = 'none';
+      pv.src = c.url;
+      pv.loop = loopBox.checked;
+      pv.currentTime = 0;
+      pv.play().catch(() => {});
+      thumbV.src = c.url;
+    }
     pvName.textContent = c.name;
     postOutputs({ t: 'pvSet', id: c.id, loop: loopBox.checked });
     renderAll();
@@ -829,6 +871,7 @@
 
   function clearPreview() {
     previewId = null;
+    pvImg.removeAttribute('src'); pvImg.style.display = 'none';
     pv.pause();
     pv.removeAttribute('src');
     pv.load();
@@ -915,7 +958,9 @@
 
   // ---- Barra de tiempo del programa ----
   let pScrub = false, pWasPlaying = false;
-  const progVid = () => active === 'A' ? vA : (active === 'B' ? vB : null);
+  let activeIsImg = false;
+  const progVid = () => active === 'A' ? (activeIsImg ? iA : vA) : (active === 'B' ? (activeIsImg ? iB : vB) : null);
+  function isImg(c) { return !!(c && c.file && c.file.type && c.file.type.startsWith('image/')); }
   function updateProgBar() {
     const v = progVid();
     const d = v && isFinite(v.duration) ? v.duration : 0;
@@ -1156,64 +1201,119 @@
   document.getElementById('tfMinus').addEventListener('click', () => { if (!OUTPUT) stepScale(-5); });
   document.getElementById('tfPlus').addEventListener('click', () => { if (!OUTPUT) stepScale(5); });
 
-  // ---- Secuencia: cuadros que se reproducen en orden, uno tras otro ----
+  // ---- Secuencia: cuadros que se reproducen en orden, cada uno con su tiempo ----
+  // seq items: { id: cellId | null, dur: seconds | null }  (null = el video completo)
   const seqList = document.getElementById('seqList');
   const seqTl = document.getElementById('seqTl');
   const seqProg = document.getElementById('seqProg');
   const seqInfo = document.getElementById('seqInfo');
-  function seqCellAt(i) { const id = seq[i]; return id == null ? null : (cells.get(id) || null); }
+  const seqLoopBox = document.getElementById('seqLoop');
+  const IMG_DUR = 300;
+  let seqTimer = null;
+  function defaultDur(c) { return isImg(c) ? IMG_DUR : null; }
+  function fmtDur(sec) {
+    if (sec == null) return '';
+    const m = Math.floor(sec / 60), r = Math.floor(sec % 60);
+    return m + ':' + String(r).padStart(2, '0');
+  }
+  function parseDur(str) {
+    str = (str || '').trim();
+    if (!str) return null;
+    if (str.indexOf(':') >= 0) {
+      const parts = str.split(':');
+      const v = (+parts[0] || 0) * 60 + (+parts[1] || 0);
+      return v > 0 ? v : null;
+    }
+    const n = parseFloat(str);
+    return isFinite(n) && n > 0 ? n : null;
+  }
+  function seqCellAt(i) { const it = seq[i]; return it && it.id != null ? (cells.get(it.id) || null) : null; }
   function seqPlayable(i) { const c = seqCellAt(i); return !!(c && c.url); }
+  function anySeqPlayable() { return seq.some((_, j) => seqPlayable(j)); }
   function renderSeq() {
     seqList.innerHTML = '';
-    seq.forEach((id, i) => {
-      const c = id == null ? null : cells.get(id);
+    seq.forEach((it, i) => {
+      const c = it && it.id != null ? cells.get(it.id) : null;
       const el = document.createElement('div');
       el.className = 'seqSlot' + (i === seqIdx ? ' cur' : '') + (c && c.url ? '' : ' empty');
       el.draggable = !!c;
       el.dataset.i = i;
       el.style.backgroundImage = c && c.thumb ? 'url(' + c.thumb + ')' : '';
-      el.innerHTML = '<span class="n"></span><button class="x" title="Quitar de la secuencia">✕</button>';
-      el.querySelector('.n').textContent = (i + 1) + '. ' + (c ? (c.name || (c.url ? '' : 'sin video')) : 'vacío');
+      el.innerHTML = '<input class="dur" title="Tiempo m:ss (vacío = completo)"><span class="n"></span><button class="x" title="Quitar de la secuencia">✕</button>';
+      const dIn = el.querySelector('.dur');
+      dIn.value = it && it.dur != null ? fmtDur(it.dur) : '';
+      dIn.placeholder = c && isImg(c) ? fmtDur(IMG_DUR) : 'completo';
+      el.querySelector('.n').textContent = (i + 1) + '. ' + (c ? (c.name || 'sin archivo') : 'vacío');
       seqList.appendChild(el);
     });
     const add = document.createElement('div');
     add.className = 'seqSlot add';
     add.textContent = '+ arrastra aquí';
     seqList.appendChild(add);
-    seqInfo.textContent = seq.filter(id => id != null).length + ' cuadros';
+    seqInfo.textContent = seq.filter(it => it && it.id != null).length + ' cuadros';
     updateSeqBar();
   }
   function updateSeqBar() {
     const n = seq.length;
     let r = 0;
     if (n && seqIdx >= 0) {
-      const cur = seq[seqIdx] != null && seq[seqIdx] === previewId ? pv : null;
-      const v = seqPlaying ? progVid() : cur;
+      const onPreview = seq[seqIdx] && seq[seqIdx].id === previewId;
+      const v = seqPlaying ? progVid() : (onPreview ? pv : null);
       const frac = v && v.duration ? Math.min(1, v.currentTime / v.duration) : 0;
       r = (seqIdx + frac) / n;
     }
     seqProg.style.width = (r * 100) + '%';
   }
   function playSeqFrom(i) {
+    clearTimeout(seqTimer);
     let k = i;
     while (k < seq.length && !seqPlayable(k)) k++;
-    if (k >= seq.length) { stopSeq(); return; }
+    if (k >= seq.length) {
+      if (seqLoopBox.checked && anySeqPlayable()) { playSeqFrom(0); return; }
+      stopSeq();
+      return;
+    }
     seqPlaying = true;
     seqIdx = k;
     const c = seqCellAt(k);
     setPreview(c);
     take(c);
+    const limit = seq[k].dur != null ? seq[k].dur : (isImg(c) ? IMG_DUR : null);
+    if (limit) seqTimer = setTimeout(() => playSeqFrom(seqIdx + 1), limit * 1000);
     renderSeq();
   }
-  function stopSeq() { seqPlaying = false; renderSeq(); }
+  function stopSeq() { clearTimeout(seqTimer); seqPlaying = false; renderSeq(); }
+  // Moves the preview to the point of the sequence bar; TAKE then starts the program from there
+  function seekSeqRatio(r) {
+    const n = seq.length;
+    if (!n) return;
+    r = Math.min(0.999, Math.max(0, r));
+    let k = Math.floor(r * n);
+    let frac = r * n - k;
+    while (k < n && !seqPlayable(k)) { k++; frac = 0; }
+    if (k >= n) return;
+    seqIdx = k;
+    const c = seqCellAt(k);
+    setPreview(c);
+    pv.pause();
+    if (!isImg(c)) pv.addEventListener('loadedmetadata', () => { if (pv.duration) pv.currentTime = frac * pv.duration; }, { once: true });
+    renderSeq();
+  }
   [vA, vB].forEach(v => {
     v.addEventListener('ended', () => { if (!OUTPUT && seqPlaying && progVid() === v) playSeqFrom(seqIdx + 1); });
     v.addEventListener('timeupdate', () => { if (seqPlaying && progVid() === v) updateSeqBar(); });
   });
+  pv.addEventListener('timeupdate', () => { if (!seqPlaying) updateSeqBar(); });
   document.getElementById('seqPlay').addEventListener('click', () => playSeqFrom(Math.max(0, seqIdx)));
   document.getElementById('seqStop').addEventListener('click', stopSeq);
-  document.getElementById('seqAdd').addEventListener('click', () => { seq.push(null); renderSeq(); });
+  document.getElementById('seqAdd').addEventListener('click', () => { seq.push({ id: null, dur: null }); renderSeq(); });
   document.getElementById('seqClear').addEventListener('click', () => { seq = []; seqIdx = -1; stopSeq(); });
+  seqList.addEventListener('change', (e) => {
+    if (!e.target.classList.contains('dur')) return;
+    const i = +e.target.closest('.seqSlot').dataset.i;
+    if (seq[i]) seq[i].dur = parseDur(e.target.value);
+    renderSeq();
+  });
   seqList.addEventListener('dragover', (e) => {
     const t = e.dataTransfer.types;
     if (t.includes('application/x-cell') || t.includes('application/x-seq')) e.preventDefault();
@@ -1233,7 +1333,9 @@
     const isAdd = !slot || slot.classList.contains('add') || slot.dataset.i === undefined;
     const idx = isAdd ? -1 : +slot.dataset.i;
     if (cellData) {
-      if (isAdd) seq.push(+cellData); else seq[idx] = +cellData;
+      const id = +cellData;
+      const item = { id: id, dur: defaultDur(cells.get(id)) };
+      if (isAdd) seq.push(item); else seq[idx] = item;
     } else {
       const [moved] = seq.splice(+seqData, 1);
       if (isAdd) seq.push(moved); else seq.splice(idx, 0, moved);
@@ -1241,6 +1343,7 @@
     renderSeq();
   });
   seqList.addEventListener('click', (e) => {
+    if (e.target.closest('.dur')) return;
     const slot = e.target.closest('.seqSlot');
     if (!slot || slot.dataset.i === undefined) return;
     const i = +slot.dataset.i;
@@ -1256,26 +1359,11 @@
     renderSeq();
   });
   seqList.addEventListener('dblclick', (e) => {
+    if (e.target.closest('.dur')) return;
     const slot = e.target.closest('.seqSlot');
     if (!slot || slot.dataset.i === undefined || e.target.closest('.x')) return;
     playSeqFrom(+slot.dataset.i);
   });
-  // Moves the preview to the point of the sequence bar; TAKE then starts the program from there
-  function seekSeqRatio(r) {
-    const n = seq.length;
-    if (!n) return;
-    r = Math.min(0.999, Math.max(0, r));
-    let k = Math.floor(r * n);
-    let frac = r * n - k;
-    while (k < n && !seqPlayable(k)) { k++; frac = 0; }
-    if (k >= n) return;
-    seqIdx = k;
-    const c = seqCellAt(k);
-    setPreview(c);
-    pv.pause();
-    pv.addEventListener('loadedmetadata', () => { if (pv.duration) pv.currentTime = frac * pv.duration; }, { once: true });
-    renderSeq();
-  }
   const seqRatioFromEvent = (e) => { const rect = seqTl.getBoundingClientRect(); return (e.clientX - rect.left) / rect.width; };
   let seqScrub = false;
   seqTl.addEventListener('pointerdown', (e) => {
@@ -1290,7 +1378,6 @@
     seqScrub = false;
     try { seqTl.releasePointerCapture(e.pointerId); } catch (err) {}
   });
-  pv.addEventListener('timeupdate', () => { if (!seqPlaying) updateSeqBar(); });
   renderSeq();
 
   // ---- Controles de reproducción: preview y programa ----
@@ -1328,28 +1415,44 @@
   if (!OUTPUT && !helpOff) showHelp();
 
   // ---- Programa ----
+  function stopLayerEl(el) {
+    if (el.tagName === 'VIDEO') el.pause();
+    el.style.opacity = 0;
+    if (el.getAttribute('src')) { el.removeAttribute('src'); if (el.tagName === 'VIDEO') el.load(); }
+  }
   function trigger(c, startAt = 0) {
     if (!c || !c.url) return;
     const dur = parseFloat(fade.value);
-    const nextEl = active === 'A' ? vB : vA;
-    const prevEl = active === 'A' ? vA : vB;
+    const img = isImg(c);
+    const nextKey = active === 'A' ? 'B' : 'A';
+    const prevKey = nextKey === 'A' ? 'B' : 'A';
+    const nx = nextKey === 'A' ? { v: vA, i: iA } : { v: vB, i: iB };
+    const pr = prevKey === 'A' ? { v: vA, i: iA } : { v: vB, i: iB };
+    const nextEl = img ? nx.i : nx.v;
+    const otherNext = img ? nx.v : nx.i;
 
+    clearTimeout(nextEl._stopTimer);
+    stopLayerEl(otherNext);
+    nextEl.style.transition = 'opacity ' + dur + 's linear';
+    pr.v.style.transition = 'opacity ' + dur + 's linear';
+    pr.i.style.transition = 'opacity ' + dur + 's linear';
     nextEl.src = c.url;
     applyTf(nextEl, c.tf);
-    nextEl.currentTime = startAt;
-    nextEl.loop = loopBox.checked && !seqPlaying;
-    nextEl.style.transition = 'opacity ' + dur + 's linear';
-    prevEl.style.transition = 'opacity ' + dur + 's linear';
-    nextEl.play().catch(() => { nextEl.muted = true; nextEl.play().catch(() => {}); });
+    if (!img) {
+      nextEl.currentTime = startAt;
+      nextEl.loop = loopBox.checked && !seqPlaying;
+      nextEl.play().catch(() => { nextEl.muted = true; nextEl.play().catch(() => {}); });
+    }
     nextEl.style.opacity = 1;
-    prevEl.style.opacity = 0;
 
-    clearTimeout(prevEl._stopTimer);
-    prevEl._stopTimer = setTimeout(() => {
-      prevEl.pause(); prevEl.removeAttribute('src'); prevEl.load();
-    }, dur * 1000 + 150);
+    [pr.v, pr.i].forEach(el => {
+      el.style.opacity = 0;
+      clearTimeout(el._stopTimer);
+      el._stopTimer = setTimeout(() => stopLayerEl(el), dur * 1000 + 150);
+    });
 
-    active = nextEl === vA ? 'A' : 'B';
+    active = nextKey;
+    activeIsImg = img;
     applyAudio();
     activeId = c.id;
     updateProgBar();
@@ -1357,7 +1460,8 @@
   }
 
   function stopOutput() {
-    [vA, vB].forEach(v => { v.pause(); v.style.opacity = 0; v.removeAttribute('src'); v.load(); });
+    [vA, vB, iA, iB].forEach(v => stopLayerEl(v));
+    activeIsImg = false;
     activeId = null;
     active = null;
     updateProgBar();
