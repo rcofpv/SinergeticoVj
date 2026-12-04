@@ -37,7 +37,7 @@
   #out video { opacity: 0; }
   #pvOut { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
   #out.isPv #pvOut { opacity: 1; }
-  #out.isPv #vA, #out.isPv #vB { opacity: 0 !important; }
+  #out.isPv #vA, #out.isPv #vB, #out.isPv #vC { opacity: 0 !important; }
   .cap { font-size: 11px; color: #aaa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 14px; }
 
   .tl { position: relative; height: 14px; margin-top: 4px; background: #333; border-radius: 3px; cursor: pointer; touch-action: none; }
@@ -82,7 +82,7 @@
   #out img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; }
   #fmtBox img { object-fit: cover !important; }
   #pvImgOut { display: none; }
-  #out.isPv #iA, #out.isPv #iB { opacity: 0 !important; }
+  #out.isPv #iA, #out.isPv #iB, #out.isPv #iC { opacity: 0 !important; }
   #out.isPv #pvImgOut { opacity: 1; }
   #pvImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: none; }
   .seqSlot .dur { position: absolute; left: 3px; top: 3px; width: 56px; font-size: 11px; background: #000a; color: #ddd; border: 1px solid #555; border-radius: 2px; padding: 0 3px; }
@@ -98,6 +98,9 @@
   #helpModal .helpBtns button.on { background: #7fe0c4; color: #000; font-weight: 700; }
   body.salida #helpModal, body.salida #helpBtn { display: none !important; }
 
+  #take2Btn { background: #3a4a6a; color: #fff; font-weight: 700; padding: 8px 12px; font-size: 12px; }
+  #clear2Btn { font-size: 11px; padding: 4px 8px; }
+  #layerRow label { cursor: pointer; }
   #takeCol { display: flex; flex-direction: column; align-items: center; gap: 6px; }
   #takeBtn { background: #7fe0c4; color: #111; font-weight: 700; padding: 14px 18px; font-size: 15px; border: none; }
   #takeBtn:hover { filter: brightness(1.1); border: none; }
@@ -173,14 +176,17 @@
   </div>
   <div id="takeCol">
     <button id="takeBtn" title="Enter o Espacio">TAKE ▶</button>
+    <button id="take2Btn" title="Mete lo que hay en el preview como segunda capa, encima del program">+ CAPA 2</button>
+    <button id="clear2Btn" title="Quita solo la capa 2">Quitar capa 2</button>
   </div>
   <div class="panel">
     <div class="tag">PROGRAMA</div>
     <div class="xport"><button data-x="prog-back" title="Regresa 10 segundos">⏪ 10</button><button data-x="prog-play" title="Reproducir">▶</button><button data-x="prog-pause" title="Pausa">⏸</button><button data-x="prog-fwd" title="Adelanta 10 segundos">10 ⏩</button></div>
     <div class="ratioBar"><label>Formato <select id="progRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="progCustom" style="display:none"><input id="progW" type="number" min="1" value="1920"> x <input id="progH" type="number" min="1" value="1080"> px</span> <button id="tfReset" title="Vuelve el video al centro y a su tamaño normal">Centrar video</button> <button id="editCropBtn" style="display:none" title="Muestra los puntos para cambiar el corte y el tamaño">Editar corte</button> <button id="resetCropBtn" style="display:none" title="Vuelve el corte al formato elegido, centrado">Restablecer corte</button></div>
-    <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video><img id="iA" alt=""><img id="iB" alt=""><img id="pvImgOut" alt=""></div></div></div><div id="tfHandle" title="Arrastra para cambiar el tamaño"></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
+    <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><video id="vA" playsinline></video><video id="vB" playsinline></video><video id="pvOut" muted playsinline></video><img id="iA" alt=""><img id="iB" alt=""><video id="vC" playsinline></video><img id="iC" alt=""><img id="pvImgOut" alt=""></div></div></div><div id="tfHandle" title="Arrastra para cambiar el tamaño"></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
     <div class="tl" id="ptl"><div id="ptlProg"></div><div id="ptlHead"></div></div>
     <div class="cap" id="ptlLabel">0:00 / 0:00</div>
+    <div class="tfRow" id="layerRow">Mover: <label><input type="radio" name="selLayer" value="1" checked> Capa 1</label> <label><input type="radio" name="selLayer" value="2"> Capa 2</label></div>
     <div class="tfRow" id="tfRow"><button id="tfMinus" title="Achicar el video">−</button><input id="tfScale" type="range" min="10" max="400" step="1" value="100" title="Tamaño del video"><button id="tfPlus" title="Agrandar el video">+</button><span id="tfScaleV">100%</span></div>
     <div class="cap" id="progName"></div>
   </div>
@@ -222,6 +228,7 @@
     <li><b>Quitar y blackout:</b> QUITAR PROGRAMA (Q) saca de inmediato lo que está en el programa. Blackout (B) oscurece la salida.</li>
     <li><b>Salidas:</b> pica Abrir Salida 1 o 2. Arrastra la ventana a la pantalla Litetek y haz <b>doble clic</b> dentro para pantalla completa. Un clic dentro activa el sonido. En cada salida elige Programa o Preview.</li>
     <li><b>Formato y tamaño:</b> en el PROGRAMA elige 16:9, 4:5, 1:1 o Medidas. Arrastra el video para moverlo, usa − y + o la barra para cambiar su tamaño, y Centrar video lo regresa a su lugar.</li>
+    <li><b>2 archivos:</b> pon uno en TAKE, elige otro en el preview y pica <b>+ CAPA 2</b>. En "Mover" elige la capa; arrastra en el program para moverla y rueda del mouse para el tamaño.</li>
     <li><b>Secuencia:</b> arrastra cuadros de ARCHIVOS o de speakers a SECUENCIA. ▶ Play los reproduce en orden. Cada cuadro tiene su tiempo (m:ss), y Repetir secuencia la vuelve a empezar. Mueve la barra para ir a un punto; al dar TAKE, el programa arranca desde ahí.</li>
     <li><b>Guardar:</b> guarda la estructura (nombres, detalles, miniaturas y secuencia) en este navegador. Los videos no viajan con el archivo: si lo abres en otra computadora, hay que cargarlos otra vez.</li>
     <li><b>Abajo:</b> Fade es la duración de la transición, Audio enciende el sonido, Repetir al terminar vuelve a empezar el clip, Master es el volumen general y Tamaño cambia el tamaño de los cuadros.</li>
@@ -245,6 +252,8 @@
 
   const out = document.getElementById('out');
   const vA = document.getElementById('vA');
+  const vC = document.getElementById('vC');
+  const iC = document.getElementById('iC');
   const vB = document.getElementById('vB');
   const iA = document.getElementById('iA');
   const iB = document.getElementById('iB');
@@ -310,6 +319,9 @@
   let previewId = null;
   let seq = [];
   let seqIdx = -1, seqPlaying = false;
+  // capa 2 del program: se ve encima de la capa 1, con su propia posición y tamaño
+  let l2Id = null, l2Img = false, l2Tf = null, selLayer = 1;
+  const L2_TF = { x: 0.25, y: 0.25, s: 0.5 };
   let blackout = false;
   let pendingCell = null;
   let editing = null;
@@ -366,6 +378,7 @@
     w.postMessage({ t: 'fmt', ratio: progRatio }, '*');
     w.postMessage({ t: 'crop', crop: crop }, '*');
     if (activeId != null) w.postMessage({ t: 'play', id: activeId, tf: (cells.get(activeId) || {}).tf || null }, '*');
+    if (l2Id != null) w.postMessage({ t: 'play2', id: l2Id, tf: l2Tf }, '*');
     const n = outWins[1] === w ? 1 : 2;
     w.postMessage({ t: 'role', role: outRole[n] }, '*');
     if (previewId != null) {
@@ -419,6 +432,16 @@
         if (c && c.url) { c.tf = m.tf || null; trigger(c, m.start || 0); }
         break;
       }
+      case 'play2': {
+        const c = cells.get(m.id);
+        if (c && c.url) trigger2(c, m.tf, m.start || 0);
+        break;
+      }
+      case 'tf2':
+        l2Tf = m.tf;
+        applyTf(l2El(), m.tf);
+        break;
+      case 'stop2': stopLayer2(); break;
       case 'role':
         out.classList.toggle('isPv', m.role === 'preview');
         break;
@@ -959,15 +982,20 @@
   // ---- Barra de tiempo del programa ----
   let pScrub = false, pWasPlaying = false;
   let activeIsImg = false;
+  // reloj del cuadro de la secuencia que está corriendo (tiempo puesto por el usuario)
+  let segLimit = null, segStart = 0, segOffset = 0;
+  const segElapsed = () => Math.min(segLimit, Math.max(0, (performance.now() - segStart) / 1000));
   const progVid = () => active === 'A' ? (activeIsImg ? iA : vA) : (active === 'B' ? (activeIsImg ? iB : vB) : null);
   function isImg(c) { return !!(c && c.file && c.file.type && c.file.type.startsWith('image/')); }
   function updateProgBar() {
     const v = progVid();
-    const d = v && isFinite(v.duration) ? v.duration : 0;
-    const r = d ? v.currentTime / d : 0;
+    let cur = 0, d = 0;
+    if (seqPlaying && segLimit && v) { cur = segElapsed(); d = segLimit; }
+    else { d = v && isFinite(v.duration) ? v.duration : 0; cur = v && v.currentTime ? v.currentTime : 0; }
+    const r = d ? Math.min(1, cur / d) : 0;
     ptlProg.style.width = (r * 100) + '%';
     ptlHead.style.left = (r * 100) + '%';
-    ptlLabel.textContent = v ? fmt(v.currentTime) + ' / ' + fmt(d) : '0:00 / 0:00';
+    ptlLabel.textContent = v ? fmt(cur) + ' / ' + fmt(d) : '0:00 / 0:00';
     updateTfHandle();
     if (!OUTPUT) syncScaleControl();
   }
@@ -975,7 +1003,8 @@
     const v = progVid();
     const rect = ptl.getBoundingClientRect();
     const r = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
-    if (v && isFinite(v.duration)) v.currentTime = r * v.duration;
+    if (seqPlaying && segLimit) seqSegSeek(r);
+    else if (v && isFinite(v.duration)) v.currentTime = r * v.duration;
     updateProgBar();
   }
   [vA, vB].forEach(v => {
@@ -1013,9 +1042,8 @@
   }
   function activeCell() { return activeId != null ? cells.get(activeId) : null; }
   function updateTfHandle() {
-    const c = activeCell();
-    if (OUTPUT || !editCrop || !c || !progVid()) { tfHandle.style.display = 'none'; return; }
-    const t = c.tf || DEF_TF;
+    if (OUTPUT || !editCrop || !selOk()) { tfHandle.style.display = 'none'; return; }
+    const t = selGetTf();
     const sr = stage.getBoundingClientRect(), br = frame.getBoundingClientRect();
     const W = br.width, H = br.height;
     tfHandle.style.display = 'block';
@@ -1124,18 +1152,33 @@
     h.addEventListener('pointerup', endCrop);
     h.addEventListener('pointercancel', endCrop);
   });
+  function selEl() { return selLayer === 2 ? l2El() : progVid(); }
+  function selOk() { return !!selEl() && (selLayer === 2 || !!activeCell()); }
+  function selGetTf() { return selLayer === 2 ? (l2Tf || L2_TF) : ((activeCell() || {}).tf || DEF_TF); }
   function setTf(t) {
-    const c = activeCell();
-    if (!c) return;
-    c.tf = t;
-    applyTf(progVid(), t);
+    if (!selOk()) return;
+    if (selLayer === 2) {
+      l2Tf = t;
+      applyTf(l2El(), t);
+      postOutputs({ t: 'tf2', tf: t });
+    } else {
+      activeCell().tf = t;
+      applyTf(progVid(), t);
+      postOutputs({ t: 'tf', tf: t });
+    }
     updateTfHandle();
-    postOutputs({ t: 'tf', tf: t });
   }
+  function selectLayer(n) {
+    selLayer = n;
+    document.querySelectorAll('input[name=selLayer]').forEach(r => { r.checked = (+r.value === n); });
+    syncScaleControl();
+    updateTfHandle();
+  }
+  document.querySelectorAll('input[name=selLayer]').forEach(r => r.addEventListener('change', () => { if (r.checked) selectLayer(+r.value); }));
   let tfDrag = null;
   stage.addEventListener('pointerdown', (e) => {
-    if (OUTPUT || e.button !== 0 || !progVid() || !activeCell()) return;
-    const t0 = Object.assign({}, activeCell().tf || DEF_TF);
+    if (OUTPUT || e.button !== 0 || !selOk()) return;
+    const t0 = Object.assign({}, selGetTf());
     tfDrag = { mode: e.target === tfHandle ? 'scale' : 'move', sx: e.clientX, sy: e.clientY, t0: t0 };
     if (tfDrag.mode === 'scale') {
       const r = frame.getBoundingClientRect();
@@ -1167,9 +1210,9 @@
   stage.addEventListener('pointerup', endTfDrag);
   stage.addEventListener('pointercancel', endTfDrag);
   stage.addEventListener('wheel', (e) => {
-    if (OUTPUT || !progVid() || !activeCell()) return;
+    if (OUTPUT || !selOk()) return;
     e.preventDefault();
-    const t = Object.assign({}, activeCell().tf || DEF_TF);
+    const t = Object.assign({}, selGetTf());
     t.s = Math.min(4, Math.max(0.1, t.s * (e.deltaY < 0 ? 1.05 : 0.95)));
     setTf(t);
   }, { passive: false });
@@ -1179,23 +1222,20 @@
   const tfScale = document.getElementById('tfScale');
   const tfScaleV = document.getElementById('tfScaleV');
   function syncScaleControl() {
-    const c = activeCell();
-    const pct = Math.round(((c && c.tf) ? c.tf.s : 1) * 100);
+    const pct = Math.round((selOk() ? selGetTf().s : 1) * 100);
     tfScale.value = pct;
     tfScaleV.textContent = pct + '%';
   }
   function setScale(pct) {
-    const c = activeCell();
-    if (!c || !progVid()) return;
-    const t = Object.assign({}, c.tf || DEF_TF);
+    if (!selOk()) return;
+    const t = Object.assign({}, selGetTf());
     t.s = Math.min(4, Math.max(0.1, pct / 100));
     setTf(t);
     syncScaleControl();
   }
   function stepScale(d) {
-    const c = activeCell();
-    if (!c) return;
-    setScale(Math.round(((c.tf ? c.tf.s : 1) * 100)) + d);
+    if (!selOk()) return;
+    setScale(Math.round(selGetTf().s * 100) + d);
   }
   tfScale.addEventListener('input', () => { if (!OUTPUT) setScale(+tfScale.value); });
   document.getElementById('tfMinus').addEventListener('click', () => { if (!OUTPUT) stepScale(-5); });
@@ -1209,7 +1249,7 @@
   const seqInfo = document.getElementById('seqInfo');
   const seqLoopBox = document.getElementById('seqLoop');
   const IMG_DUR = 300;
-  let seqTimer = null;
+  let seqTimer = null, seqTick = null;
   function defaultDur(c) { return isImg(c) ? IMG_DUR : null; }
   function fmtDur(sec) {
     if (sec == null) return '';
@@ -1259,7 +1299,9 @@
     if (n && seqIdx >= 0) {
       const onPreview = seq[seqIdx] && seq[seqIdx].id === previewId;
       const v = seqPlaying ? progVid() : (onPreview ? pv : null);
-      const frac = v && v.duration ? Math.min(1, v.currentTime / v.duration) : 0;
+      let frac = 0;
+      if (seqPlaying && segLimit) frac = segElapsed() / segLimit;
+      else if (v && v.duration) frac = Math.min(1, v.currentTime / v.duration);
       r = (seqIdx + frac) / n;
     }
     seqProg.style.width = (r * 100) + '%';
@@ -1277,12 +1319,40 @@
     seqIdx = k;
     const c = seqCellAt(k);
     setPreview(c);
+    segOffset = isImg(c) ? 0 : (pv.currentTime || 0);
     take(c);
     const limit = seq[k].dur != null ? seq[k].dur : (isImg(c) ? IMG_DUR : null);
-    if (limit) seqTimer = setTimeout(() => playSeqFrom(seqIdx + 1), limit * 1000);
+    segLimit = limit || null;
+    segStart = performance.now();
+    if (limit) seqTimer = setTimeout(() => segEnd(), limit * 1000);
+    clearInterval(seqTick);
+    seqTick = setInterval(() => { updateProgBar(); updateSeqBar(); }, 100);
     renderSeq();
   }
-  function stopSeq() { clearTimeout(seqTimer); seqPlaying = false; renderSeq(); }
+  // se acabó el tiempo puesto: sigue el siguiente cuadro (o termina y deja pausado el último)
+  function segEnd() {
+    const next = seqIdx + 1;
+    let k = next;
+    while (k < seq.length && !seqPlayable(k)) k++;
+    if (k >= seq.length && !(seqLoopBox.checked && anySeqPlayable())) {
+      const v = progVid();
+      if (v && v.pause && !isImg(seqCellAt(seqIdx))) {
+        v.pause();
+        postOutputs({ t: 'progState', playing: false, pos: v.currentTime });
+      }
+    }
+    playSeqFrom(next);
+  }
+  // mover la barra del program mientras corre un cuadro con tiempo puesto
+  function seqSegSeek(r) {
+    if (!segLimit) return;
+    segStart = performance.now() - r * segLimit * 1000;
+    const v = progVid();
+    if (v && !isImg(seqCellAt(seqIdx)) && isFinite(v.duration)) v.currentTime = Math.min(v.duration, segOffset + r * segLimit);
+    clearTimeout(seqTimer);
+    seqTimer = setTimeout(() => segEnd(), (1 - r) * segLimit * 1000);
+  }
+  function stopSeq() { clearTimeout(seqTimer); clearInterval(seqTick); segLimit = null; seqPlaying = false; renderSeq(); updateProgBar(); }
   // Moves the preview to the point of the sequence bar; TAKE then starts the program from there
   function seekSeqRatio(r) {
     const n = seq.length;
@@ -1459,7 +1529,44 @@
     renderAll();
   }
 
+  const l2El = () => l2Id == null ? null : (l2Img ? iC : vC);
+  function trigger2(c, tf, startAt) {
+    if (!c || !c.url) return;
+    const img = isImg(c);
+    const dur = parseFloat(fade.value);
+    stopLayerEl(img ? vC : iC);
+    const el = img ? iC : vC;
+    clearTimeout(el._stopTimer);
+    el.style.transition = 'opacity ' + dur + 's linear';
+    el.src = c.url;
+    l2Id = c.id; l2Img = img; l2Tf = tf || Object.assign({}, L2_TF);
+    applyTf(el, l2Tf);
+    if (!img) {
+      el.currentTime = startAt || 0;
+      el.loop = loopBox.checked;
+      el.muted = !audioBox.checked;
+      el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
+    }
+    el.style.opacity = 1;
+    updateTfHandle();
+  }
+  function stopLayer2() {
+    stopLayerEl(vC); stopLayerEl(iC);
+    l2Id = null; l2Img = false; l2Tf = null;
+    if (selLayer === 2) selectLayer(1);
+  }
+  function take2() {
+    const c = cells.get(previewId);
+    if (!c || !c.url) return;
+    const startAt = pv.currentTime || 0;
+    const tf = Object.assign({}, L2_TF);
+    sendOpts();
+    postOutputs({ t: 'play2', id: c.id, tf: tf, start: startAt });
+    trigger2(c, tf, startAt);
+    selectLayer(2);
+  }
   function stopOutput() {
+    stopLayer2();
     [vA, vB, iA, iB].forEach(v => stopLayerEl(v));
     activeIsImg = false;
     activeId = null;
@@ -1473,6 +1580,7 @@
     const on = audioBox.checked;
     vA.muted = !on || active !== 'A';
     vB.muted = !on || active !== 'B';
+    vC.muted = !on;
   }
 
   function updateMaster() {
@@ -1496,6 +1604,8 @@
 
   takeBtn.addEventListener('click', () => { if (!OUTPUT) take(); });
   document.getElementById('clearBtn').addEventListener('click', () => { if (!OUTPUT) stopOutput(); });
+  document.getElementById('take2Btn').addEventListener('click', () => { if (!OUTPUT) take2(); });
+  document.getElementById('clear2Btn').addEventListener('click', () => { if (!OUTPUT) { stopLayer2(); postOutputs({ t: 'stop2' }); } });
   blackBtn.addEventListener('click', toggleBlackout);
   master.addEventListener('input', () => { updateMaster(); postOutputs({ t: 'master', v: master.value }); });
 
@@ -1539,7 +1649,7 @@
     try { localStorage.setItem('sinergetico-vj-cell', cellSize.value); } catch (err) {}
   });
   fade.addEventListener('input', () => { fadeV.textContent = parseFloat(fade.value).toFixed(1) + ' s'; sendOpts(); });
-  loopBox.addEventListener('change', () => { vA.loop = vB.loop = pv.loop = loopBox.checked; sendOpts(); });
+  loopBox.addEventListener('change', () => { vA.loop = vB.loop = vC.loop = pv.loop = loopBox.checked; sendOpts(); });
   audioBox.addEventListener('change', () => { applyAudio(); sendOpts(); });
   stage.addEventListener('dblclick', () => { if (OUTPUT) toggleFullscreen(); });
   out1Btn.addEventListener('click', () => toggleOutput(1));
@@ -1580,7 +1690,7 @@
     setTimeout(() => { hint.style.opacity = '0'; }, 5000);
     // Un clic dentro de la salida da permiso de audio a Chrome: reanuda y desmutea el clip actual
     document.addEventListener('click', () => {
-      [vA, vB].forEach(v => { if (v.src && v.paused) v.play().catch(() => {}); });
+      [vA, vB, vC].forEach(v => { if (v.src && v.paused) v.play().catch(() => {}); });
       applyAudio();
     });
   }
