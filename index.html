@@ -1137,6 +1137,23 @@
   const segElapsed = () => Math.min(segLimit, Math.max(0, (performance.now() - segStart) / 1000));
   const progVid = () => active === 'A' ? (activeIsImg ? iA : vA) : (active === 'B' ? (activeIsImg ? iB : vB) : null);
   function isImg(c) { return !!(c && c.file && c.file.type && c.file.type.startsWith('image/')); }
+  // Aviso cuando el video del programa se detiene (decodificación o buffer)
+  let wdLast = -1, wdSame = 0, wdStalled = false;
+  function vidWarnText(v) {
+    if (!v || !v.getVideoPlaybackQuality) return wdStalled ? ' ⚠ detenido' : '';
+    let t = '';
+    try { const q = v.getVideoPlaybackQuality(); if (q && q.droppedVideoFrames > 30) t += ' · perdió ' + q.droppedVideoFrames + ' cuadros'; } catch (err) {}
+    if (wdStalled) t += ' ⚠ detenido (estado ' + v.readyState + ')';
+    return t;
+  }
+  if (!OUTPUT) setInterval(() => {
+    const v = progVid();
+    if (!v || v.tagName !== 'VIDEO' || v.paused || v.ended) { wdSame = 0; wdLast = -1; if (wdStalled) { wdStalled = false; updateProgBar(); } return; }
+    if (Math.abs(v.currentTime - wdLast) < 0.01) wdSame++; else wdSame = 0;
+    wdLast = v.currentTime;
+    const st = wdSame >= 3;
+    if (st !== wdStalled) { wdStalled = st; updateProgBar(); }
+  }, 1000);
   function updateProgBar() {
     const v = progVid();
     let cur = 0, d = 0;
@@ -1145,7 +1162,7 @@
     const r = d ? Math.min(1, cur / d) : 0;
     ptlProg.style.width = (r * 100) + '%';
     ptlHead.style.left = (r * 100) + '%';
-    ptlLabel.textContent = v ? fmt(cur) + ' / ' + fmt(d) : '0:00 / 0:00';
+    ptlLabel.textContent = v ? fmt(cur) + ' / ' + fmt(d) + vidWarnText(v) : '0:00 / 0:00';
     updateTfHandle();
     if (!OUTPUT) syncScaleControl();
   }
