@@ -998,51 +998,86 @@ mediabunny/dist/modules/src/index.js:
     const file = ctx.file;
     convBusy = true;
     fileWarnEl.innerHTML = '<h4>Convirtiendo: ' + esc(name) + '</h4><div class="fwBar"><i id="fwBarI"></i></div><div id="fwProg">Preparando…</div>' +
+      '<div id="fwNote" class="tag" style="margin-top:4px"></div>' +
       '<div class="fwBtns"><button id="fwCancel">Cancelar</button></div><div class="tag" style="margin-top:6px">Deja esta ventana abierta. Puedes seguir usando el VJ, pero la computadora va a estar ocupada.</div>';
-    let conv = null, writable = null, fh = null, outName = '', input = null, canceled = false;
+    let conv = null, canceled = false, diag = '';
     $w('fwCancel').onclick = async () => { canceled = true; try { if (conv) await conv.cancel(); } catch (err) {} };
+
+    // un intento de conversión; hw = 'no-preference' (tarjeta de video) o 'prefer-software' (procesador)
+    const attempt = async (hw) => {
+      let writable = null, fh = null, outName = '', input = null;
+      try {
+        outName = await uniqueName(convDirHandle, name.replace(/\.[^.]+$/, '') + ' (VJ).mp4');
+        fh = await convDirHandle.getFileHandle(outName, { create: true });
+        writable = await fh.createWritable();
+        input = new MB.Input({ source: new MB.BlobSource(file), formats: [MB.MP4, MB.QTFF, MB.MATROSKA, MB.WEBM] });
+        const track = await input.getPrimaryVideoTrack();
+        if (!track) throw new Error('No encontré un video que Chrome pueda leer en este archivo.');
+        let codecStr = track.codec || '';
+        try { codecStr = (await track.getCodecParameterString()) || codecStr; } catch (err) {}
+        diag = (codecStr || 'códec desconocido') + ' · ' + track.displayWidth + 'x' + track.displayHeight;
+        const vopts = { keyFrameInterval: 1, quality: opts.q === 'h' ? MB.QUALITY_HIGH : MB.QUALITY_VERY_HIGH, hardwareAcceleration: hw };
+        const capH = +opts.res;
+        if (capH && track.displayHeight > capH) vopts.height = capH;
+        const oh = vopts.height || track.displayHeight, ow = vopts.height ? Math.round(track.displayWidth * vopts.height / track.displayHeight) : track.displayWidth;
+        vopts.codec = (await MB.canEncodeVideo('avc', { width: ow, height: oh })) ? 'avc' : 'vp9';
+        const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'reserve' }), target: new MB.StreamTarget(writable, { chunked: true }) });
+        conv = await MB.Conversion.init({ input, output, video: vopts });
+        if (!conv.isValid) throw new Error('Esta computadora no puede convertir este archivo.');
+        const t0 = performance.now();
+        conv.onProgress = (pr) => {
+          const pct = Math.round(pr * 100);
+          const el = (performance.now() - t0) / 1000;
+          const eta = pr > 0.02 ? Math.max(0, el / pr - el) : null;
+          const bi = $w('fwBarI'), pg = $w('fwProg');
+          if (bi) bi.style.width = pct + '%';
+          if (pg) pg.textContent = pct + '%' + (eta != null ? ' · quedan ~' + (eta >= 90 ? Math.round(eta / 60) + ' min' : Math.round(eta) + ' s') : '') + ' · ' + oh + 'p' + (hw === 'prefer-software' ? ' · con el procesador' : '');
+        };
+        await conv.execute();
+        const audioLost = conv.discardedTracks.some(t => t.track && t.track.type === 'audio');
+        try { input.dispose(); } catch (err) {}
+        const newFile = await fh.getFile();
+        return { fh, outName, newFile, audioLost };
+      } catch (err) {
+        try { input && input.dispose(); } catch (e) {}
+        try { writable && (await writable.abort()); } catch (e) {}
+        try { outName && (await convDirHandle.removeEntry(outName)); } catch (e) {}
+        throw err;
+      }
+    };
+
     try {
-      outName = await uniqueName(convDirHandle, name.replace(/\.[^.]+$/, '') + ' (VJ).mp4');
-      fh = await convDirHandle.getFileHandle(outName, { create: true });
-      writable = await fh.createWritable();
-      input = new MB.Input({ source: new MB.BlobSource(file), formats: [MB.MP4, MB.QTFF, MB.MATROSKA, MB.WEBM] });
-      const track = await input.getPrimaryVideoTrack();
-      if (!track) throw new Error('No encontré un video que Chrome pueda leer en este archivo.');
-      const vopts = { keyFrameInterval: 1, quality: opts.q === 'h' ? MB.QUALITY_HIGH : MB.QUALITY_VERY_HIGH };
-      const capH = +opts.res;
-      if (capH && track.displayHeight > capH) vopts.height = capH;
-      const oh = vopts.height || track.displayHeight, ow = vopts.height ? Math.round(track.displayWidth * vopts.height / track.displayHeight) : track.displayWidth;
-      vopts.codec = (await MB.canEncodeVideo('avc', { width: ow, height: oh })) ? 'avc' : 'vp9';
-      const output = new MB.Output({ format: new MB.Mp4OutputFormat({ fastStart: 'reserve' }), target: new MB.StreamTarget(writable, { chunked: true }) });
-      conv = await MB.Conversion.init({ input, output, video: vopts });
-      if (!conv.isValid) throw new Error('Esta computadora no puede convertir este archivo.');
-      const t0 = performance.now();
-      conv.onProgress = (pr, t) => {
-        const pct = Math.round(pr * 100);
-        const el = (performance.now() - t0) / 1000;
-        const eta = pr > 0.02 ? Math.max(0, el / pr - el) : null;
-        const bi = $w('fwBarI'), pg = $w('fwProg');
-        if (bi) bi.style.width = pct + '%';
-        if (pg) pg.textContent = pct + '%' + (eta != null ? ' · quedan ~' + (eta >= 90 ? Math.round(eta / 60) + ' min' : Math.round(eta) + ' s') : '') + ' · ' + oh + 'p';
-      };
-      await conv.execute();
-      const audioLost = conv.discardedTracks.some(t => t.track && t.track.type === 'audio');
-      try { input.dispose(); } catch (err) {}
-      const newFile = await fh.getFile();
+      let r;
+      try {
+        r = await attempt('no-preference');
+      } catch (err) {
+        const isCancel = canceled || /cancel/i.test((err && (err.name || err.message)) || '');
+        if (isCancel || !/decod/i.test((err && (err.message || err.name)) || '')) throw err;
+        // falló el decodificador de la tarjeta de video: reintenta con el procesador
+        const nt = $w('fwNote'); if (nt) nt.textContent = 'El decodificador de la tarjeta de video falló. Reintentando con el procesador (más lento, pero más compatible)…';
+        const bi = $w('fwBarI'); if (bi) bi.style.width = '0%';
+        r = await attempt('prefer-software');
+      }
       convBusy = false;
-      // cargar el video convertido en el mismo cuadro
       let swapped = false;
-      if (ctx.cell && ctx.cell.file === file) { loadFile(ctx.cell, newFile, { handle: fh, skipCheck: true }); swapped = true; }
-      askRetention(outName, file.size, newFile.size, swapped, audioLost);
+      if (ctx.cell && ctx.cell.file === file) { loadFile(ctx.cell, r.newFile, { handle: r.fh, skipCheck: true }); swapped = true; }
+      askRetention(r.outName, file.size, r.newFile.size, swapped, r.audioLost);
     } catch (err) {
       convBusy = false;
-      try { input && input.dispose(); } catch (e) {}
-      try { writable && (await writable.abort()); } catch (e) {}
-      try { outName && (await convDirHandle.removeEntry(outName)); } catch (e) {}
       openWarn('bad');
-      const cancelled = canceled || (err && /cancel/i.test(err.name || err.message || ''));
+      const cancelled = canceled || /cancel/i.test((err && (err.name || err.message)) || '');
       fileWarnEl.innerHTML = '<h4>' + (cancelled ? 'Conversión cancelada' : '⛔ No se pudo convertir') + '</h4>' +
-        (cancelled ? '<div>No se guardó nada.</div>' : '<ul><li>' + esc((err && err.message) || err) + '</li><li>Prueba con HandBrake o con Comprimir videos.bat.</li></ul>') +
+        (cancelled ? '<div>No se guardó nada.</div>' : (() => {
+          const raw = String((err && err.message) || err);
+          const ext = (name.split('.').pop() || '').toLowerCase();
+          if (/unsupported or unrecognizable/i.test(raw)) {
+            return '<ul><li>La app no reconoce el formato de este archivo (' + esc(name) + ', ' + fmtGB(file.size) + '). Aquí solo se pueden convertir MP4, MOV, MKV y WebM.</li>' +
+              '<li>Puede ser otro tipo de archivo (.' + esc(ext || '?') + ': AVI, MPG, TS, WMV, MXF…), un archivo incompleto o dañado, o un MP4 que no terminó de copiarse.</li>' +
+              '<li><b>Solución:</b> ábrelo en HandBrake (lee casi todo), conviértelo a MP4 H.264 y carga el resultado.</li></ul>';
+          }
+          return '<ul><li>' + esc(raw) + '</li>' + (diag ? '<li>Tu video: ' + esc(diag) + '</li>' : '') +
+            '<li>Chrome no pudo decodificar este video, ni con la tarjeta de video ni con el procesador. Conviértelo con HandBrake o con Comprimir videos.bat (usan otro motor que sí lee casi todo).</li></ul>';
+        })()) +
         '<div class="fwBtns"><button id="fwOk2">Cerrar</button></div>';
       $w('fwOk2').onclick = closeWarn;
     }
