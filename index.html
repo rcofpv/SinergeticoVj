@@ -150,6 +150,28 @@
   .layBot select { background: #161616; color: #ddd; border: 1px solid #444; font-size: 11px; border-radius: 3px; padding: 1px 3px; }
   .layBot .layOp { width: 80px; }
   .layEye.on, .layLock.on { border-color: #7fe0c4; }
+  #cfmModal { position: fixed; inset: 0; background: #000b; z-index: 120; display: none; align-items: center; justify-content: center; padding: 16px; }
+  #cfmModal .box { background: #1d1d1d; border: 1px solid #555; border-left: 5px solid #ff5d5d; border-radius: 8px; padding: 16px 18px; width: min(460px, 94vw); box-shadow: 0 12px 40px rgba(0,0,0,.7); }
+  #cfmModal h3 { margin: 0 0 8px; font-size: 16px; color: #fff; }
+  #cfmModal p { margin: 0 0 14px; font-size: 13px; color: #ccc; line-height: 1.45; }
+  #cfmModal .btns { display: flex; gap: 10px; justify-content: flex-end; }
+  #cfmModal .btns button { padding: 7px 16px; }
+  #cfmModal #cfmOk { background: #a33; border-color: #c55; color: #fff; font-weight: 700; }
+  body.salida #cfmModal { display: none !important; }
+  #scrModal { position: fixed; inset: 0; background: #000c; z-index: 110; display: none; align-items: center; justify-content: center; padding: 16px; }
+  #scrModal .box { background: #1d1d1d; border: 1px solid #555; border-radius: 8px; padding: 16px 18px; width: min(760px, 96vw); max-height: 92vh; overflow: auto; box-shadow: 0 12px 40px rgba(0,0,0,.7); }
+  #scrModal h3 { margin: 0 0 4px; font-size: 17px; color: #fff; }
+  #scrModal h4 { margin: 14px 0 6px; font-size: 13px; color: #7fe0c4; }
+  #scrModal table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  #scrModal th, #scrModal td { text-align: left; padding: 4px 8px; border-bottom: 1px solid #333; }
+  #scrModal th { color: #999; font-weight: 600; }
+  #scrModal .big { font-size: 20px; font-weight: 700; color: #fff; }
+  #scrModal .note { font-size: 12px; color: #aaa; line-height: 1.45; margin: 6px 0; }
+  #scrModal .warn { font-size: 12px; color: #ffd166; line-height: 1.45; margin: 4px 0; }
+  #scrModal .ok { font-size: 12px; color: #7fe0c4; margin: 4px 0; }
+  #scrModal .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 8px 0; }
+  #scrModal input[type=number] { width: 80px; }
+  body.salida #scrModal { display: none !important; }
   #fileWarn { position: fixed; top: 54px; left: 50%; transform: translateX(-50%); width: min(640px, 94vw); z-index: 70; background: #1d1d1d; border: 1px solid #555; border-left: 5px solid #ffd166; border-radius: 6px; padding: 12px 14px; font-size: 13px; color: #ddd; box-shadow: 0 8px 30px rgba(0,0,0,.6); display: none; }
   #fileWarn.bad { border-left-color: #ff5d5d; }
   #fileWarn h4 { margin: 0 0 6px; font-size: 14px; color: #fff; }
@@ -188,9 +210,15 @@
   .slot.playing { border-color: #7fe0c4; box-shadow: 0 0 10px #7fe0c4aa; }
   .slot.preview.playing { border-color: #7fe0c4; box-shadow: 0 0 0 2px #ffd166, 0 0 10px #7fe0c4aa; }
   .slot.dragover { border-color: #fff; background-color: #333; }
-  .slot .name { position: absolute; left: 4px; right: 22px; bottom: 3px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #000a; padding: 1px 3px; border-radius: 2px; }
+  .slot .name { position: absolute; left: 4px; right: 60px; bottom: 3px; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: #000a; padding: 1px 3px; border-radius: 2px; }
   .slot .idx { position: absolute; left: 4px; top: 3px; font-size: 10px; color: #888; }
   .slot .clear, .slot .edit { position: absolute; top: 2px; display: none; background: #000a; border: none; color: #ccc; padding: 0 5px; border-radius: 3px; cursor: pointer; }
+  .slot .modes { position: absolute; right: 2px; bottom: 2px; display: none; gap: 2px; }
+  .slot.hasv .modes { display: flex; }
+  .slot .modes button { width: 17px; height: 15px; padding: 0; display: flex; align-items: center; justify-content: center; background: #000b; border: 1px solid #555; border-radius: 3px; color: #aaa; cursor: pointer; }
+  .slot .modes button:hover { color: #fff; border-color: #999; }
+  .slot .modes button.on { background: #7fe0c4; border-color: #7fe0c4; color: #062; }
+  .slot .modes svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
   .slot .clear { right: 2px; }
   .slot .edit { right: 26px; }
   .slot:hover .clear, .slot:hover .edit { display: block; }
@@ -221,6 +249,8 @@
 </head>
 <body>
 <div id="fileWarn" role="alert"></div>
+<div id="scrModal" role="dialog" aria-modal="true"><div class="box" id="scrBox"></div></div>
+<div id="cfmModal" role="dialog" aria-modal="true"><div class="box"><h3 id="cfmTitle"></h3><p id="cfmText"></p><div class="btns"><button id="cfmNo">Cancelar</button><button id="cfmOk">Sí, quitar</button></div></div></div>
 <header>
   <h1>Sinergético VJ</h1>
   <button id="helpBtn" title="Instrucciones de uso">? Instrucciones</button>
@@ -230,6 +260,7 @@
   <select id="role1" title="Qué muestra la salida 1"><option value="programa" selected>Programa</option><option value="preview">Preview</option></select>
   <button id="out2Btn">Abrir Salida 2</button>
   <select id="role2" title="Qué muestra la salida 2"><option value="programa">Programa</option><option value="preview" selected>Preview</option></select>
+  <button id="scrBtn" title="Analiza las pantallas y las salidas: pixeles, proporción y escala">📐 Pantallas</button>
   <button id="saveBtn" class="on">Guardar</button>
   <span id="saveStatus" style="font-size:12px;color:#888"></span>
 </header>
@@ -309,7 +340,6 @@
 <footer>
   <label>Fade <input id="fade" type="range" min="0" max="5" step="0.1" value="1"> <span id="fadeV">1.0 s</span></label>
   <label><input id="audioBox" type="checkbox" checked> Audio</label>
-  <label><input id="loopBox" type="checkbox"> Repetir al terminar</label>
   <label>Tamaño <input id="cellSize" type="range" min="60" max="260" step="5" value="110"></label>
   <label>Master <input id="master" type="range" min="0" max="1" step="0.01" value="1"> <span id="masterV">100%</span></label>
   <span style="margin-left:auto;font-size:12px;color:#888">Clic = preview · Doble clic, Enter o Espacio = TAKE · 1–8 = primera fila de la primera sección · B = blackout</span>
@@ -320,9 +350,11 @@
   <ol>
     <li><b>Cargar:</b> haz clic en un cuadro vacío de ARCHIVOS o VIDEOS DE SPEAKER y elige un video o una imagen. Las imágenes duran 5:00 por defecto. Con el ✎ le pones nombre y detalles.</li>
     <li><b>Preview:</b> un clic en un cuadro lo manda al PREVIEW para revisarlo antes de sacarlo.</li>
+    <li><b>Cómo se reproduce cada video:</b> abajo a la derecha de cada cuadro hay 3 botoncitos. <b>→</b> una vez (al terminar se queda en el último cuadro, es el predeterminado), <b>🔄</b> loop (se repite) y <b>↔</b> rebote (va hacia adelante y luego hacia atrás). Dentro de una secuencia, cada video se reproduce una vez para que avance al siguiente.</li>
     <li><b>TAKE:</b> pasa el preview al PROGRAMA con la transición. También sirve doble clic en un cuadro, Enter o Espacio.</li>
     <li><b>Quitar y blackout:</b> QUITAR PROGRAMA (Q) saca de inmediato lo que está en el programa. Blackout (B) oscurece la salida.</li>
     <li><b>Salidas:</b> pica Abrir Salida 1 o 2. Arrastra la ventana a la pantalla Litetek y haz <b>doble clic</b> dentro para pantalla completa. Un clic dentro activa el sonido. En cada salida elige Programa o Preview.</li>
+    <li><b>📐 Pantallas:</b> te dice la resolución real de cada pantalla y de las salidas (pixeles, proporción y escala de Windows), te deja igualar el formato del Programa a la pantalla LED con un clic, calcula el tamaño físico con el paso de pixel (o el paso con el ancho real) y muestra un patrón de prueba en las salidas.</li>
     <li><b>Formato y tamaño:</b> en el PROGRAMA elige 16:9, 4:5, 1:1 o Medidas. Arrastra el video para moverlo, usa − y + o la barra para cambiar su tamaño, y Centrar video lo regresa a su lugar.</li>
     <li><b>Capas:</b> en el panel de la izquierda pica <b>+ Agregar capa</b>. Con <b>▶ Poner preview</b> metes ahí el archivo del preview. Cada capa tiene ojo, opacidad, mezcla y candado. Elige una capa y arrastra en el programa para moverla; la rueda del mouse cambia el tamaño.</li>
     <li><b>Secuencia con capas:</b> arrastra cuadros a la fila de cada capa; todas corren juntas con ▶ Play. <b>🔓 Bloquear</b> congela la secuencia (nadie la cambia) y la deja en loop.</li>
@@ -438,7 +470,6 @@ mediabunny/dist/modules/src/index.js:
   const master = document.getElementById('master');
   const masterV = document.getElementById('masterV');
   const audioBox = document.getElementById('audioBox');
-  const loopBox = document.getElementById('loopBox');
   const blackBtn = document.getElementById('blackBtn');
   const takeBtn = document.getElementById('takeBtn');
   const picker = document.getElementById('picker');
@@ -527,6 +558,8 @@ mediabunny/dist/modules/src/index.js:
   // ---- Salidas: ventanas aparte que reciben el programa ----
   const outWins = { 1: null, 2: null };
   function postOutputs(m) {
+    if (m.t === 'play' && m.norep === undefined) m.norep = seqPlaying;
+    if (m.t === 'playL' && m.norep === undefined) { const LL = lay(m.n); m.norep = !!(LL && LL.playing); }
     for (const n of [1, 2]) {
       const w = outWins[n];
       if (w && !w.closed) w.postMessage(m, '*');
@@ -560,28 +593,179 @@ mediabunny/dist/modules/src/index.js:
   }
   function sendStateTo(w) {
     cells.forEach(c => { if (c.file) w.postMessage({ t: 'slot', id: c.id, file: c.file, name: c.name }, '*'); });
-    w.postMessage({ t: 'opts', fade: fade.value, loop: loopBox.checked, audio: audioBox.checked }, '*');
+    w.postMessage({ t: 'opts', fade: fade.value, audio: audioBox.checked }, '*');
+    cells.forEach(c => { if (c.mode) w.postMessage({ t: 'mode', id: c.id, mode: c.mode }, '*'); });
     w.postMessage({ t: 'black', on: blackout }, '*');
     w.postMessage({ t: 'master', v: master.value }, '*');
     w.postMessage({ t: 'fmt', ratio: progRatio }, '*');
     w.postMessage({ t: 'crop', crop: crop }, '*');
     w.postMessage({ t: 'layers', count: XL.length + 1 }, '*');
     allLayers().forEach(L => w.postMessage({ t: 'lay', n: L.n, opacity: L.opacity, visible: L.visible, blend: L.blend }, '*'));
-    if (activeId != null) w.postMessage({ t: 'play', id: activeId, tf: (cells.get(activeId) || {}).tf || null }, '*');
-    XL.forEach(L => { if (L.id != null) w.postMessage({ t: 'playL', n: L.n, id: L.id, tf: L.tf }, '*'); });
+    if (activeId != null) w.postMessage({ t: 'play', id: activeId, tf: (cells.get(activeId) || {}).tf || null, norep: seqPlaying }, '*');
+    XL.forEach(L => { if (L.id != null) w.postMessage({ t: 'playL', n: L.n, id: L.id, tf: L.tf, norep: !!L.playing }, '*'); });
     const n = outWins[1] === w ? 1 : 2;
     w.postMessage({ t: 'role', role: outRole[n] }, '*');
     if (previewId != null) {
-      w.postMessage({ t: 'pvSet', id: previewId, loop: loopBox.checked }, '*');
+      w.postMessage({ t: 'pvSet', id: previewId, mode: (cells.get(previewId) || {}).mode || 'once' }, '*');
       w.postMessage({ t: 'pvState', playing: !pv.paused, pos: pv.currentTime }, '*');
     }
   }
-  function sendOpts() { postOutputs({ t: 'opts', fade: fade.value, loop: loopBox.checked && !seqPlaying, audio: audioBox.checked }); }
+
+  // ---- Análisis de pantallas y salidas ----
+  const scrModal = document.getElementById('scrModal'), scrBox = document.getElementById('scrBox');
+  const scrProbe = {};
+  let scrScreens = null, scrNote = '', scrTest = false;
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const arText = (w, h) => { const g = gcd(w, h), a = w / g, b = h / g; return (a > 60 || b > 60) ? (w / h).toFixed(2) + ' : 1' : a + ' : ' + b; };
+  const escH = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+
+  // Lado de la salida: patrón de prueba a pixel real
+  function redrawTestPat() {
+    const cv = document.getElementById('testPat');
+    if (!cv) return;
+    const d = window.devicePixelRatio || 1;
+    const W = Math.round(window.innerWidth * d), H = Math.round(window.innerHeight * d);
+    cv.width = W; cv.height = H;
+    const g = cv.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    // rejilla cada 100 px (más marcada cada 500)
+    for (let x = 0; x <= W; x += 100) { g.fillStyle = x % 500 === 0 ? '#666' : '#2a2a2a'; g.fillRect(x, 0, 1, H); }
+    for (let y = 0; y <= H; y += 100) { g.fillStyle = y % 500 === 0 ? '#666' : '#2a2a2a'; g.fillRect(0, y, W, 1); }
+    // barras de color arriba
+    const bh = Math.max(20, Math.round(H * 0.1)), cols = ['#fff', '#ff0', '#0ff', '#0f0', '#f0f', '#f00', '#00f', '#888'];
+    cols.forEach((c, i) => { g.fillStyle = c; g.fillRect(Math.round(i * W / cols.length), 0, Math.ceil(W / cols.length), bh); });
+    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#000'); gr.addColorStop(1, '#fff');
+    g.fillStyle = gr; g.fillRect(0, H - bh, W, bh);
+    // diagonales y círculo
+    g.strokeStyle = '#7fe0c4'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(W, H); g.moveTo(W, 0); g.lineTo(0, H); g.stroke();
+    g.beginPath(); g.arc(W / 2, H / 2, Math.min(W, H) * 0.35, 0, Math.PI * 2); g.stroke();
+    // borde exterior de 1 px y de 2 px de ancho en esquinas (para ver si se corta)
+    g.fillStyle = '#f00'; g.fillRect(0, 0, W, 1); g.fillRect(0, H - 1, W, 1); g.fillRect(0, 0, 1, H); g.fillRect(W - 1, 0, 1, H);
+    // textos
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '700 ' + Math.max(18, Math.round(H * 0.09)) + 'px sans-serif';
+    g.fillText(W + ' x ' + H + ' px', W / 2, H / 2 - H * 0.04);
+    g.font = '600 ' + Math.max(12, Math.round(H * 0.04)) + 'px sans-serif';
+    g.fillText('Proporción ' + arText(W, H) + (d !== 1 ? '  ·  escala ' + Math.round(d * 100) + '%' : ''), W / 2, H / 2 + H * 0.05);
+    g.fillText('Borde rojo = límite de la pantalla · cada línea = 100 px', W / 2, H / 2 + H * 0.1);
+  }
+  function drawTestPat(on) {
+    let cv = document.getElementById('testPat');
+    if (!on) { if (cv) cv.remove(); window.removeEventListener('resize', redrawTestPat); return; }
+    if (!cv) {
+      cv = document.createElement('canvas'); cv.id = 'testPat';
+      cv.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:90;background:#000';
+      document.body.appendChild(cv);
+      window.addEventListener('resize', redrawTestPat);
+    }
+    redrawTestPat();
+  }
+
+  // Lado principal
+  async function scrDetect() {
+    scrScreens = null; scrNote = '';
+    try {
+      if (window.getScreenDetails) {
+        const sd = await window.getScreenDetails();
+        scrScreens = sd.screens.map((s, i) => { const d = s.devicePixelRatio || 1; return { name: s.label || ('Pantalla ' + (i + 1)), w: Math.round(s.width * d), h: Math.round(s.height * d), dpr: d, primary: !!s.isPrimary, x: s.left, y: s.top }; });
+      } else scrNote = 'Este navegador no deja ver las otras pantallas; usa Chrome.';
+    } catch (err) { scrNote = 'No diste el permiso de "Gestión de ventanas", así que solo veo la pantalla de esta ventana.'; }
+    if (!scrScreens) { const d = window.devicePixelRatio || 1; scrScreens = [{ name: 'Esta pantalla', w: Math.round(screen.width * d), h: Math.round(screen.height * d), dpr: d, primary: true, x: 0, y: 0 }]; }
+    for (const n of [1, 2]) if (isOpen(n)) { try { outWins[n].postMessage({ t: 'probe' }, '*'); } catch (err) {} }
+    renderScr();
+  }
+  function scrTarget() {
+    for (const n of [1, 2]) {
+      const pr = scrProbe[n];
+      if (isOpen(n) && pr) return { src: 'Salida ' + n, w: Math.round(pr.sw * pr.dpr), h: Math.round(pr.sh * pr.dpr), dpr: pr.dpr };
+    }
+    if (scrScreens && scrScreens.length) {
+      const o = scrScreens.filter(s => !s.primary)[0] || scrScreens[0];
+      return { src: o.name, w: o.w, h: o.h, dpr: o.dpr };
+    }
+    return null;
+  }
+  function scrSizeText() {
+    const t = scrTarget(), pitch = parseFloat((document.getElementById('scrPitch') || {}).value), wm = parseFloat((document.getElementById('scrWidthM') || {}).value);
+    if (!t) return 'No encuentro ninguna pantalla para calcular.';
+    if (pitch > 0) {
+      let r = 'Con paso de ' + pitch + ' mm, ' + escH(t.src) + ' (' + t.w + ' × ' + t.h + ' pixeles) mide <b>' + (t.w * pitch / 1000).toFixed(2) + ' m de ancho × ' + (t.h * pitch / 1000).toFixed(2) + ' m de alto</b>.';
+      if (wm > 0) r += ' Tu ancho medido (' + wm + ' m) daría un paso de ' + (wm * 1000 / t.w).toFixed(2) + ' mm.';
+      return r;
+    }
+    if (wm > 0) return 'Si la pantalla mide ' + wm + ' m de ancho, el paso de pixel es de unos <b>' + (wm * 1000 / t.w).toFixed(2) + ' mm</b> y mide <b>' + (wm * t.h / t.w).toFixed(2) + ' m de alto</b> (' + t.w + ' × ' + t.h + ' pixeles).';
+    return 'Escribe el paso de pixel, o el ancho real de la pantalla, para calcular su tamaño físico.';
+  }
+  function renderScr() {
+    if (!scrScreens) { scrBox.innerHTML = '<h3>Pantallas y salidas</h3><p class="note">Analizando…</p>'; return; }
+    let h = '<h3>📐 Pantallas y salidas</h3><div class="note">Esto es lo que la computadora le manda a cada pantalla. Para una pantalla LED, es la resolución de la señal que recibe el procesador.</div>';
+    if (scrNote) h += '<div class="warn">' + escH(scrNote) + '</div>';
+    h += '<h4>Pantallas conectadas</h4><table><tr><th>Pantalla</th><th>Resolución real</th><th>Proporción</th><th>Escala de Windows</th></tr>';
+    scrScreens.forEach(s => {
+      h += '<tr><td>' + escH(s.name) + (s.primary ? ' (principal)' : '') + '</td><td class="big">' + s.w + ' × ' + s.h + '</td><td>' + arText(s.w, s.h) + '</td><td>' + Math.round(s.dpr * 100) + '%</td></tr>';
+    });
+    h += '</table>';
+    const open = [1, 2].filter(isOpen);
+    h += '<h4>Salidas abiertas</h4>';
+    if (!open.length) h += '<div class="note">No hay ninguna salida abierta. Abre la Salida 1 o 2, arrástrala a la pantalla LED, dale doble clic para pantalla completa y vuelve a analizar.</div>';
+    const warns = [];
+    open.forEach(n => {
+      const pr = scrProbe[n];
+      if (!pr) { h += '<div class="note">Salida ' + n + ': esperando respuesta…</div>'; return; }
+      const rw = Math.round(pr.sw * pr.dpr), rh = Math.round(pr.sh * pr.dpr), vw = Math.round(pr.iw * pr.dpr), vh = Math.round(pr.ih * pr.dpr);
+      h += '<div class="row"><span><b>Salida ' + n + '</b> está en una pantalla de <span class="big">' + rw + ' × ' + rh + '</span> (' + arText(rw, rh) + ') · la ventana mide ' + vw + ' × ' + vh + ' px' + (pr.fs ? ' · pantalla completa ✔' : '') + '</span>' +
+           '<button data-act="use" data-w="' + rw + '" data-h="' + rh + '">Usar ' + rw + ' × ' + rh + ' en el Programa</button></div>';
+      if (!pr.fs) warns.push('La Salida ' + n + ' no está en pantalla completa: dale doble clic dentro de la ventana para que use toda la pantalla.');
+      if (Math.abs(pr.dpr - 1) > 0.01) warns.push('La Salida ' + n + ' está con escala de ' + Math.round(pr.dpr * 100) + '% en Windows. Ponla en 100% (Configuración → Sistema → Pantalla → Escala) para que no reescale la imagen.');
+      const ratioNow = progRatio, ratioScr = rw / rh;
+      if (Math.abs(ratioNow - ratioScr) / ratioScr > 0.02) warns.push('El formato del Programa (' + ratioNow.toFixed(3) + ') no coincide con la pantalla de la Salida ' + n + ' (' + ratioScr.toFixed(3) + '). Usa el botón de arriba para igualarlo.');
+    });
+    warns.forEach(w => { h += '<div class="warn">⚠ ' + escH(w) + '</div>'; });
+    if (open.length && !warns.length) h += '<div class="ok">✔ Salida y formato coinciden.</div>';
+    const t = scrTarget();
+    if (t) h += '<div class="note">Prepara tus videos a <b>' + t.w + ' × ' + t.h + '</b> (o a la misma proporción) para que se vean nítidos, sin escalar.</div>';
+    let pitch = '', wmv = ''; try { pitch = localStorage.getItem('sinergetico-vj-pitch') || ''; wmv = localStorage.getItem('sinergetico-vj-widthm') || ''; } catch (err) {}
+    h += '<h4>Tamaño físico y paso de pixel (pitch)</h4><div class="row"><label>Paso de pixel (mm) <input id="scrPitch" type="number" step="0.01" min="0" value="' + escH(pitch) + '" placeholder="ej. 3.91"></label>' +
+         '<label>o ancho real de la pantalla (m) <input id="scrWidthM" type="number" step="0.01" min="0" value="' + escH(wmv) + '" placeholder="ej. 6.00"></label></div><div class="note" id="scrSize">' + scrSizeText() + '</div>' +
+         '<div class="note">El navegador solo ve la señal en pixeles; no sabe el tamaño real ni el paso de pixel de la pantalla LED. Escribe uno de los dos (el paso viene en la ficha de la pantalla, o mide el ancho con un metro) y la app calcula el otro.</div>';
+    h += '<h4>Patrón de prueba</h4><div class="row"><button data-act="test">' + (scrTest ? 'Quitar patrón de las salidas' : 'Mostrar patrón de prueba en las salidas') + '</button></div><div class="note">Dibuja rejilla, borde rojo de 1 pixel, barras y la resolución exacta. Si no ves los 4 bordes rojos completos, la pantalla está cortando la imagen o escalándola.</div>';
+    h += '<div class="row" style="justify-content:flex-end"><button data-act="again">Analizar de nuevo</button><button data-act="close" style="font-weight:700">Cerrar</button></div>';
+    scrBox.innerHTML = h;
+  }
+  function scrSetTest(on) { scrTest = on; postOutputs({ t: 'testpat', on: on }); }
+  document.getElementById('scrBtn').addEventListener('click', () => { scrModal.style.display = 'flex'; scrBox.innerHTML = '<h3>Pantallas y salidas</h3><p class="note">Analizando…</p>'; scrDetect(); });
+  scrModal.addEventListener('click', (e) => {
+    if (e.target === scrModal) { if (scrTest) scrSetTest(false); scrModal.style.display = 'none'; return; }
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === 'close') { if (scrTest) scrSetTest(false); scrModal.style.display = 'none'; }
+    else if (act === 'again') scrDetect();
+    else if (act === 'test') { scrSetTest(!scrTest); renderScr(); }
+    else if (act === 'use') {
+      const sel = document.getElementById('progRatio');
+      document.getElementById('progW').value = b.dataset.w; document.getElementById('progH').value = b.dataset.h;
+      sel.value = 'custom'; sel.dispatchEvent(new Event('change'));
+      renderScr();
+    }
+  });
+  scrModal.addEventListener('input', (e) => {
+    if (e.target.id !== 'scrPitch' && e.target.id !== 'scrWidthM') return;
+    try { localStorage.setItem(e.target.id === 'scrPitch' ? 'sinergetico-vj-pitch' : 'sinergetico-vj-widthm', e.target.value); } catch (err) {}
+    document.getElementById('scrSize').innerHTML = scrSizeText();
+  });
+
+  function sendOpts() { postOutputs({ t: 'opts', fade: fade.value, audio: audioBox.checked }); }
 
   window.addEventListener('message', (e) => {
     const m = e.data;
     if (!m) return;
-    if (!OUTPUT) { if (m.t === 'ready' && e.source) sendStateTo(e.source); return; }
+    if (!OUTPUT) {
+      if (m.t === 'ready' && e.source) sendStateTo(e.source);
+      else if (m.t === 'probeR') { scrProbe[m.n] = m; if (scrModal.style.display === 'flex') renderScr(); }
+      return;
+    }
     handleOutput(m);
   });
   if (OUTPUT && window.opener) window.opener.postMessage({ t: 'ready' }, '*');
@@ -597,6 +781,17 @@ mediabunny/dist/modules/src/index.js:
         c.name = m.name;
         break;
       }
+      case 'mode': {
+        const c = cells.get(m.id);
+        if (c) { c.mode = m.mode; applyModeLive(c); }
+        break;
+      }
+      case 'probe':
+        if (window.opener) window.opener.postMessage({ t: 'probeR', n: location.hash === '#salida2' ? 2 : 1,
+          iw: window.innerWidth, ih: window.innerHeight, dpr: window.devicePixelRatio || 1,
+          sw: screen.width, sh: screen.height, fs: !!document.fullscreenElement, x: window.screenX, y: window.screenY }, '*');
+        break;
+      case 'testpat': drawTestPat(m.on); break;
       case 'clear': {
         const c = cells.get(m.id);
         if (c && c.url) URL.revokeObjectURL(c.url);
@@ -611,15 +806,12 @@ mediabunny/dist/modules/src/index.js:
       }
       case 'opts':
         fade.value = m.fade;
-        loopBox.checked = m.loop;
         audioBox.checked = m.audio;
-        vA.loop = vB.loop = m.loop;
-        pvOut.loop = m.loop;
         applyAudio();
         break;
       case 'play': {
         const c = cells.get(m.id);
-        if (c && c.url) { c.tf = m.tf || null; trigger(c, m.start || 0); }
+        if (c && c.url) { c.tf = m.tf || null; trigger(c, m.start || 0, !!m.norep); }
         break;
       }
       case 'layers':
@@ -634,7 +826,7 @@ mediabunny/dist/modules/src/index.js:
       }
       case 'playL': {
         const L = lay(m.n), c = cells.get(m.id);
-        if (L && c && c.url) triggerX(L, c, m.tf, m.start || 0);
+        if (L && c && c.url) triggerX(L, c, m.tf, m.start || 0, !!m.norep);
         break;
       }
       case 'tfL': {
@@ -655,7 +847,7 @@ mediabunny/dist/modules/src/index.js:
             pvImgOut.src = c.url; pvImgOut.style.display = 'block';
           } else {
             pvImgOut.removeAttribute('src'); pvImgOut.style.display = 'none';
-            pvOut.src = c.url; pvOut.currentTime = 0; pvOut.muted = true; pvOut.loop = m.loop; pvOut.play().catch(() => {});
+            pvOut.src = c.url; pvOut.currentTime = 0; pvOut.muted = true; pvOutId = m.id; applyMode(pvOut, m.mode || 'once'); pvOut.play().catch(() => {});
           }
         }
         break;
@@ -739,7 +931,12 @@ mediabunny/dist/modules/src/index.js:
         x.className = 'dx';
         x.textContent = '✕';
         x.title = 'Borrar día';
-        x.addEventListener('click', (e) => { e.stopPropagation(); deleteDay(di); });
+        x.addEventListener('click', async (e) => {
+          e.stopPropagation();
+          const n = cellsWithFile(days[di].sections.flatMap(sc => sc.cells));
+          if (!(await askConfirm('¿Borrar "' + (days[di].name || 'este día') + '"?', 'Se borra el día completo con todas sus secciones' + (n ? ' y se quitan ' + n + ' archivo(s) cargado(s)' : '') + '. Los archivos tendrás que volver a agregarlos.', 'Sí, borrar día'))) return;
+          deleteDay(di);
+        });
         tab.appendChild(x);
       }
       dayBar.appendChild(tab);
@@ -753,6 +950,31 @@ mediabunny/dist/modules/src/index.js:
     });
     dayBar.appendChild(add);
   }
+
+  // Confirmación antes de quitar algo que hay que volver a agregar
+  function askConfirm(title, text, okLabel) {
+    return new Promise(res => {
+      const m = document.getElementById('cfmModal');
+      document.getElementById('cfmTitle').textContent = title;
+      document.getElementById('cfmText').textContent = text;
+      const ok = document.getElementById('cfmOk'), no = document.getElementById('cfmNo');
+      ok.textContent = okLabel || 'Sí, quitar';
+      m.style.display = 'flex';
+      const done = (v) => {
+        m.style.display = 'none';
+        ok.onclick = no.onclick = m.onclick = null;
+        document.removeEventListener('keydown', onKey, true);
+        res(v);
+      };
+      const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } else if (e.key !== 'Tab') { e.stopPropagation(); } };
+      document.addEventListener('keydown', onKey, true);
+      ok.onclick = () => done(true);
+      no.onclick = () => done(false);
+      m.onclick = (e) => { if (e.target === m) done(false); };
+      no.focus();
+    });
+  }
+  const cellsWithFile = list => list.filter(c => c.url || c.file || c.fileHandle).length;
 
   function deleteDay(di) {
     days[di].sections.forEach(s => s.cells.forEach(removeCell));
@@ -788,8 +1010,10 @@ mediabunny/dist/modules/src/index.js:
       addRow.addEventListener('click', () => { addRows(s, 1); renderBoard(); });
       const delSec = document.createElement('button');
       delSec.textContent = '✕ Sección';
-      delSec.addEventListener('click', () => {
+      delSec.addEventListener('click', async () => {
         if (d.sections.length <= 1) return;
+        const n = cellsWithFile(s.cells);
+        if (!(await askConfirm('¿Borrar la sección "' + s.name + '"?', n ? 'Se quitan ' + n + ' archivo(s) cargado(s) de esta sección. Tendrás que volver a agregarlos.' : 'La sección está vacía.', 'Sí, borrar sección'))) return;
         s.cells.forEach(removeCell);
         d.sections.splice(si, 1);
         renderBoard();
@@ -816,15 +1040,19 @@ mediabunny/dist/modules/src/index.js:
     el.innerHTML = '<span class="idx">' + (Math.floor(ci / COLS) + 1) + '.' + ((ci % COLS) + 1) + '</span>' +
                    '<span class="name"></span>' +
                    '<button class="edit" title="Editar nombre y detalles">✎</button>' +
-                   '<button class="clear" title="Quitar video">✕</button>';
+                   '<button class="clear" title="Quitar video">✕</button>' +
+                   '<span class="modes">' +
+                   '<button data-m="once" title="Una vez: al terminar se queda en el último cuadro"><svg viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button>' +
+                   '<button data-m="loop" title="Loop: se repite sin parar"><svg viewBox="0 0 16 16"><path d="M13.5 7A5.5 5.5 0 0 0 3.6 4.6M2.5 9a5.5 5.5 0 0 0 9.9 2.4"/><path d="M3 1.8v3h3M13 14.2v-3h-3"/></svg></button>' +
+                   '<button data-m="bounce" title="Rebote: va hacia adelante y luego hacia atrás"><svg viewBox="0 0 16 16"><path d="M1.5 8h13M4.5 5l-3 3 3 3M11.5 5l3 3-3 3"/></svg></button></span>';
     c.el = el;
     el.addEventListener('click', (e) => {
-      if (e.target.closest('.clear') || e.target.closest('.edit')) return;
+      if (e.target.closest('.clear') || e.target.closest('.edit') || e.target.closest('.modes')) return;
       if (c.url) setPreview(c);
       else { pendingCell = c; picker.click(); }
     });
     el.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.clear') || e.target.closest('.edit')) return;
+      if (e.target.closest('.clear') || e.target.closest('.edit') || e.target.closest('.modes')) return;
       if (c.url) take(c);
     });
     el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragover'); });
@@ -836,7 +1064,19 @@ mediabunny/dist/modules/src/index.js:
       if (f) loadFile(c, f);
     });
     el.querySelector('.edit').addEventListener('click', (e) => { e.stopPropagation(); if (c.url) openEditor(c); });
-    el.querySelector('.clear').addEventListener('click', (e) => { e.stopPropagation(); clearCell(c); });
+    el.querySelector('.modes').addEventListener('click', (e) => {
+      e.stopPropagation();
+      const b = e.target.closest('button[data-m]');
+      if (b && c.url) setCellMode(c, b.dataset.m);
+    });
+    el.querySelector('.modes').addEventListener('dblclick', (e) => e.stopPropagation());
+    el.querySelector('.clear').addEventListener('click', async (e) => {
+      e.stopPropagation();
+      if (!c.url) return;
+      const live = activeId === c.id;
+      const ok = await askConfirm('¿Quitar este video?', '"' + (c.name || 'Sin nombre') + '" saldrá de este cuadro' + (live ? ' y se quita del programa que está al aire ahora mismo' : '') + '. Tendrás que volver a agregarlo.', 'Sí, quitar');
+      if (ok) clearCell(c);
+    });
     el.addEventListener('mouseenter', () => showSlotTip(c, el));
     el.addEventListener('mouseleave', hideSlotTip);
     el.draggable = true;
@@ -855,6 +1095,9 @@ mediabunny/dist/modules/src/index.js:
     el.classList.toggle('playing', c.id === activeId);
     el.classList.toggle('preview', c.id === previewId);
     el.querySelector('.name').textContent = c.url ? c.name : '';
+    el.classList.toggle('hasv', !!c.url && !isImg(c));
+    const md = c.mode || 'once';
+    el.querySelectorAll('.modes button').forEach(b => b.classList.toggle('on', b.dataset.m === md));
     el.style.backgroundImage = c.thumb ? 'url(' + c.thumb + ')' : '';
     el.style.backgroundSize = 'cover';
     el.style.backgroundPosition = 'center';
@@ -1231,6 +1474,7 @@ mediabunny/dist/modules/src/index.js:
     URL.revokeObjectURL(c.url);
     c.url = null; c.name = ''; c.details = ''; c.thumb = null; c.file = null; c.fileHandle = null; c.tf = null; c.idbSaved = false;
     idbDel('f' + c.id).catch(() => {});
+    idbDel('h' + c.id).catch(() => {});
     postOutputs({ t: 'clear', id: c.id });
     renderAll();
   }
@@ -1330,7 +1574,7 @@ mediabunny/dist/modules/src/index.js:
           name: s.name,
           cells: s.cells.map(c => isBig(c)
             ? { id: c.id, name: '', details: '', thumb: null, hasFile: false, tf: null }
-            : { id: c.id, name: c.name, details: c.details, thumb: c.thumb, hasFile: !!c.file || !!c.fileHandle, h: !!c.fileHandle, tf: c.tf || null })
+            : { id: c.id, name: c.name, details: c.details, thumb: c.thumb, hasFile: !!c.file || !!c.fileHandle, h: !!c.fileHandle, tf: c.tf || null, mode: c.mode || 'once' })
         }))
       }));
       for (const c of cells.values()) if (c.file && !c.idbSaved && !isBig(c)) { if (c.fileHandle) { await idbPut('h' + c.id, c.fileHandle); try { await idbDel('f' + c.id); } catch (err) {} } else await idbPut('f' + c.id, c.file); c.idbSaved = true; }
@@ -1355,7 +1599,7 @@ mediabunny/dist/modules/src/index.js:
         sections: (d.sections || []).map(s => ({
           name: s.name === 'CORTINILLAS' ? 'ARCHIVOS' : (s.name || 'SECCIÓN'),
           cells: (s.cells || []).map(sc => {
-            const c = { id: sc.id, url: null, name: sc.name || '', details: sc.details || '', thumb: sc.thumb || null, file: null, fileHandle: null, el: null, hasFile: !!sc.hasFile, viaHandle: !!sc.h, tf: sc.tf || null };
+            const c = { id: sc.id, url: null, name: sc.name || '', details: sc.details || '', thumb: sc.thumb || null, file: null, fileHandle: null, el: null, hasFile: !!sc.hasFile, viaHandle: !!sc.h, tf: sc.tf || null, mode: sc.mode || 'once' };
             cells.set(c.id, c);
             return c;
           })
@@ -1419,13 +1663,13 @@ mediabunny/dist/modules/src/index.js:
     } else {
       pvImg.removeAttribute('src'); pvImg.style.display = 'none';
       pv.src = c.url;
-      pv.loop = loopBox.checked;
+      applyMode(pv, seqPlaying ? 'once' : (c.mode || 'once'));
       pv.currentTime = 0;
       pv.play().catch(() => {});
       thumbV.src = c.url;
     }
     pvName.textContent = c.name;
-    postOutputs({ t: 'pvSet', id: c.id, loop: loopBox.checked });
+    postOutputs({ t: 'pvSet', id: c.id, mode: seqPlaying ? 'once' : (c.mode || 'once') });
     renderAll();
   }
 
@@ -1937,7 +2181,7 @@ mediabunny/dist/modules/src/index.js:
   document.getElementById('seqPlay').addEventListener('click', () => { playSeqFrom(Math.max(0, seqIdx)); XL.forEach(L => { if (anyLanePlayable(L)) laneFrom(L, Math.max(0, L.idx)); }); });
   document.getElementById('seqStop').addEventListener('click', () => { stopSeq(); XL.forEach(laneStop); });
   document.getElementById('seqAdd').addEventListener('click', () => { if (seqLocked) return; seq.push({ id: null, dur: null }); renderSeq(); });
-  document.getElementById('seqClear').addEventListener('click', () => { if (seqLocked) return; seq = []; seqIdx = -1; stopSeq(); });
+  document.getElementById('seqClear').addEventListener('click', async () => { if (seqLocked || !seq.length) return; if (!(await askConfirm('¿Vaciar la capa 1?', 'Se quitan los ' + seq.length + ' elementos de la secuencia de esta capa. Los videos siguen en sus cuadros.', 'Sí, vaciar'))) return; seq = []; seqIdx = -1; stopSeq(); });
   seqList.addEventListener('change', (e) => {
     if (seqLocked || !e.target.classList.contains('dur')) return;
     const i = +e.target.closest('.seqSlot').dataset.i;
@@ -1982,9 +2226,12 @@ mediabunny/dist/modules/src/index.js:
     const i = +slot.dataset.i;
     if (e.target.closest('.x')) {
       if (seqLocked) return;
-      seq.splice(i, 1);
-      if (seqIdx >= seq.length) seqIdx = seq.length - 1;
-      renderSeq();
+      askConfirm('¿Quitar de la secuencia?', 'Se quita este elemento de la lista (con su tiempo). El video sigue en su cuadro.', 'Sí, quitar').then(ok => {
+        if (!ok || seq[i] === undefined) return;
+        seq.splice(i, 1);
+        if (seqIdx >= seq.length) seqIdx = seq.length - 1;
+        renderSeq();
+      });
       return;
     }
     seqIdx = i;
@@ -2057,7 +2304,7 @@ mediabunny/dist/modules/src/index.js:
     XL.forEach((M, k) => { M.n = k + 2; M.wrap.style.zIndex = M.n; if (!M.custom) M.name = 'Capa ' + M.n; });
     if (selLayer >= n) selLayer = Math.max(1, selLayer - 1);
   }
-  function triggerX(L, c, tf, startAt) {
+  function triggerX(L, c, tf, startAt, norep) {
     if (!c || !c.url) return;
     const img = isImg(c);
     const dur = parseFloat(fade.value);
@@ -2070,7 +2317,7 @@ mediabunny/dist/modules/src/index.js:
     applyTf(el, L.tf);
     if (!img) {
       el.currentTime = startAt || 0;
-      el.loop = loopBox.checked && !L.playing;
+      applyMode(el, (norep === undefined ? L.playing : norep) ? 'once' : (c.mode || 'once'));
       el.muted = !audioBox.checked;
       el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
     }
@@ -2114,10 +2361,11 @@ mediabunny/dist/modules/src/index.js:
     selectLayer(L.n);
     afterLayersChanged();
   }
-  function deleteLayer(n) {
+  async function deleteLayer(n) {
     const L = lay(n);
     if (!L || n === 1) return;
-    if (!confirm('¿Borrar "' + L.name + '"? También se borra su fila en las secuencias.')) return;
+    if (!(await askConfirm('¿Borrar "' + L.name + '"?', 'También se borra su fila en todas las secuencias.', 'Sí, borrar capa'))) return;
+    if (!lay(n)) return;
     stashSeq();
     sequences.forEach(q => { if (q.lanes.length >= n) q.lanes.splice(n - 1, 1); });
     removeExtraLayer(n);
@@ -2193,7 +2441,7 @@ mediabunny/dist/modules/src/index.js:
     if (e.target.closest('.layEye')) { L.visible = !L.visible; applyLayProps(L); postLay(L); renderLayerPanel(); scheduleSave(); return; }
     if (e.target.closest('.layLock')) { L.locked = !L.locked; renderLayerPanel(); updateTfHandle(); scheduleSave(); return; }
     if (e.target.closest('.layPut')) { takeLayer(n); return; }
-    if (e.target.closest('.layClr')) { clearLayer(n); return; }
+    if (e.target.closest('.layClr')) { askConfirm('¿Quitar el contenido de la capa?', 'Se detiene lo que está al aire en esta capa.', 'Sí, quitar').then(ok => { if (ok) clearLayer(n); }); return; }
     if (e.target.closest('.layDel')) { deleteLayer(n); return; }
     if (e.target.closest('input,select')) return;
     selectLayer(n);
@@ -2299,7 +2547,7 @@ mediabunny/dist/modules/src/index.js:
     document.getElementById('tlInner').insertBefore(tr, document.getElementById('tlPlayhead'));
     L.tlTr = tr;
     attachTrackDrop(tr, () => L.n);
-    tag.querySelector('.laneClr').addEventListener('click', () => { if (seqLocked) return; L.seq.length = 0; L.idx = -1; laneStop(L); });
+    tag.querySelector('.laneClr').addEventListener('click', async () => { if (seqLocked || !L.seq.length) return; if (!(await askConfirm('¿Vaciar esta capa?', 'Se quitan los ' + L.seq.length + ' elementos de la secuencia de esta capa. Los videos siguen en sus cuadros.', 'Sí, vaciar'))) return; L.seq.length = 0; L.idx = -1; laneStop(L); });
     list.addEventListener('change', (e) => {
       if (seqLocked || !e.target.classList.contains('dur')) return;
       const i = +e.target.closest('.seqSlot').dataset.i;
@@ -2346,9 +2594,12 @@ mediabunny/dist/modules/src/index.js:
       const i = +slot.dataset.i;
       if (e.target.closest('.x')) {
         if (seqLocked) return;
-        L.seq.splice(i, 1);
-        if (L.idx >= L.seq.length) L.idx = L.seq.length - 1;
-        renderLane(L);
+        askConfirm('¿Quitar de la secuencia?', 'Se quita este elemento de la lista (con su tiempo). El video sigue en su cuadro.', 'Sí, quitar').then(ok => {
+          if (!ok || L.seq[i] === undefined) return;
+          L.seq.splice(i, 1);
+          if (L.idx >= L.seq.length) L.idx = L.seq.length - 1;
+          renderLane(L);
+        });
         return;
       }
       L.idx = i;
@@ -2420,9 +2671,9 @@ mediabunny/dist/modules/src/index.js:
     renderSeqSel();
     scheduleSave();
   });
-  document.getElementById('seqDel').addEventListener('click', () => {
+  document.getElementById('seqDel').addEventListener('click', async () => {
     if (seqLocked) return;
-    if (!confirm('¿Borrar la secuencia "' + sequences[curSeq].name + '"?')) return;
+    if (!(await askConfirm('¿Borrar la secuencia "' + sequences[curSeq].name + '"?', 'Se pierde el orden y los tiempos de esta secuencia. Los videos siguen en sus cuadros.', 'Sí, borrar secuencia'))) return;
     stopSeq(); XL.forEach(laneStop);
     if (sequences.length === 1) sequences[0] = { name: sequences[0].name, lanes: [[]] };
     else { sequences.splice(curSeq, 1); curSeq = Math.max(0, curSeq - 1); }
@@ -2699,7 +2950,66 @@ mediabunny/dist/modules/src/index.js:
     el.style.opacity = 0;
     if (el.getAttribute('src')) { el.removeAttribute('src'); if (el.tagName === 'VIDEO') el.load(); }
   }
-  function trigger(c, startAt = 0) {
+
+  // ---- Modo de reproducción por cuadro: una vez / loop / rebote ----
+  let pvOutId = null;
+  const bounceEls = new Set();
+  function applyMode(el, mode) {
+    if (!el) return;
+    if (el._rev) { el.muted = el._mb; }
+    el._mode = mode; el._rev = false; el._seeking = false;
+    el.loop = mode === 'loop';
+    if (!el._bnd) { el._bnd = true; el.addEventListener('seeked', () => { el._seeking = false; }); }
+    if (mode === 'bounce') bounceEls.add(el); else bounceEls.delete(el);
+  }
+  function bounceTick() {
+    const now = performance.now();
+    bounceEls.forEach(el => {
+      if (!el.getAttribute('src')) { el._rev = false; el._seeking = false; return; }
+      const d = el.duration;
+      if (!isFinite(d) || d <= 0) return;
+      if (!el._rev) {
+        if (el.ended || (!el.paused && el.currentTime >= d - 0.04)) {
+          el._rev = true; el._rt = now; el._mb = el.muted; el.muted = true; el._seeking = false;
+          el.pause();
+        } else return;
+      }
+      if (el._seeking && now - (el._st || 0) < 600) return;
+      const dt = Math.min(0.3, (now - el._rt) / 1000); el._rt = now;
+      const t = Math.min(el.currentTime, d) - dt;
+      if (t <= 0.03) {
+        el._rev = false; el._seeking = false; el.muted = el._mb;
+        try { el.currentTime = 0; } catch (err) {}
+        el.play().catch(() => {});
+        return;
+      }
+      el._seeking = true; el._st = now;
+      try { el.currentTime = t; } catch (err) { el._seeking = false; }
+    });
+  }
+  setInterval(bounceTick, 33);
+  // Aplica el modo del cuadro a lo que se esté reproduciendo de él ahora mismo
+  function applyModeLive(c) {
+    const mode = c.mode || 'once';
+    if (OUTPUT) {
+      if (pvOutId === c.id) applyMode(pvOut, mode);
+      if (c.id === activeId && !activeIsImg) { const v = progVid(); if (v && v.tagName === 'VIDEO') applyMode(v, mode); }
+      XL.forEach(L => { if (L.id === c.id && !L.img) applyMode(L.v, mode); });
+      return;
+    }
+    if (c.id === previewId && !isImg(c)) applyMode(pv, seqPlaying ? 'once' : mode);
+    if (c.id === activeId && !activeIsImg && !seqPlaying) { const v = progVid(); if (v && v.tagName === 'VIDEO') applyMode(v, mode); }
+    XL.forEach(L => { if (L.id === c.id && !L.img && !L.playing) applyMode(L.v, mode); });
+  }
+  function setCellMode(c, mode) {
+    c.mode = mode;
+    postOutputs({ t: 'mode', id: c.id, mode: mode });
+    applyModeLive(c);
+    updateSlotEl(c);
+    scheduleSave();
+  }
+
+  function trigger(c, startAt = 0, norep) {
     if (!c || !c.url) return;
     const dur = parseFloat(fade.value);
     const img = isImg(c);
@@ -2719,7 +3029,7 @@ mediabunny/dist/modules/src/index.js:
     applyTf(nextEl, c.tf);
     if (!img) {
       nextEl.currentTime = startAt;
-      nextEl.loop = loopBox.checked && !seqPlaying;
+      applyMode(nextEl, (norep === undefined ? seqPlaying : norep) ? 'once' : (c.mode || 'once'));
       nextEl.play().catch(() => { nextEl.muted = true; nextEl.play().catch(() => {}); });
     }
     nextEl.style.opacity = 1;
@@ -2823,7 +3133,6 @@ mediabunny/dist/modules/src/index.js:
     try { localStorage.setItem('sinergetico-vj-cell', cellSize.value); } catch (err) {}
   });
   fade.addEventListener('input', () => { fadeV.textContent = parseFloat(fade.value).toFixed(1) + ' s'; sendOpts(); });
-  loopBox.addEventListener('change', () => { vA.loop = vB.loop = pv.loop = loopBox.checked; XL.forEach(L => { L.v.loop = loopBox.checked && !L.playing; }); sendOpts(); });
   audioBox.addEventListener('change', () => { applyAudio(); sendOpts(); });
   stage.addEventListener('dblclick', () => { if (OUTPUT) toggleFullscreen(); });
   out1Btn.addEventListener('click', () => toggleOutput(1));
