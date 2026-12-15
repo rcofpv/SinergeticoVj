@@ -20,10 +20,10 @@
   #main { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   #gridArea { flex: 0 1 auto; max-height: 46%; min-height: 120px; display: flex; flex-direction: column; border-bottom: 1px solid #333; }
   #gridArea #sections { flex: 1 1 auto; min-height: 0; overflow: auto; padding: 6px 8px; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 26px; }
-  #bottom { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(280px, 25%) minmax(300px, 27%) minmax(0, 1fr); }
+  #bottom { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(300px, 33%) 210px minmax(0, 1fr); }
   #bottom > * { min-height: 0; min-width: 0; }
   #top { display: flex; flex-direction: column; gap: 6px; align-items: stretch; padding: 8px; background: #161616; border-right: 1px solid #333; overflow: hidden; }
-  #top > .panel { flex: 1 1 0; min-height: 0; width: 100%; max-width: none; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 3px 8px; align-items: center; }
+  #top > .panel { flex: 1 1 0; min-height: 0; width: 100%; max-width: none; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto minmax(0, 1fr) auto auto auto; gap: 3px 8px; align-items: center; }
   #top > .panel > .tag { grid-column: 1; grid-row: 1; }
   #top > .panel > .xport { grid-column: 2; grid-row: 1; }
   #top > .panel > .box { grid-column: 1 / -1; grid-row: 2; height: 100%; width: auto; max-width: 100%; min-height: 0; justify-self: center; aspect-ratio: var(--ar, 16 / 9); }
@@ -62,7 +62,7 @@
   #stage { cursor: move; }
   #frame { position: absolute; background: #000; }
   #stage:not(.editCrop) #fmtBox { outline: none !important; }
-  #pvBox { background-color: #fff; background-image: conic-gradient(#bbb 25%, #fff 0 50%, #bbb 0 75%, #fff 0); background-size: 40px 40px; }
+  #pvBox { background: #000; }
   body:not(.salida) #fmtBox { outline: 2px dashed #7fe0c4; outline-offset: -2px; }
   .cropH { position: absolute; width: 12px; height: 12px; margin: -6px 0 0 -6px; background: #7fe0c4; border: 1px solid #000; border-radius: 2px; display: none; z-index: 7; }
   .cropH[data-m=c] { background: transparent; border: 2px dashed #7fe0c4; }
@@ -70,8 +70,27 @@
   #fmtBox { position: absolute; overflow: hidden; background: #000; }
   body:not(.salida) #fmtBox { overflow: visible; background: transparent; }
   #fmtBox video { object-fit: cover !important; }
-  #tfHandle { position: absolute; width: 14px; height: 14px; margin: -7px 0 0 -7px; background: #ffd166; border: 1px solid #000; border-radius: 2px; cursor: nwse-resize; display: none; z-index: 6; }
-  body.salida #tfHandle { display: none !important; }
+  #pvWin { position: absolute; overflow: hidden; background: #000; }
+  #pvFrame { position: absolute; }
+  #pvFrame video, #pvFrame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  #pvLayers { position: absolute; inset: 0; pointer-events: none; }
+  #pvHandle { position: absolute; width: 13px; height: 13px; margin: -7px 0 0 -7px; background: #ffd166; border: 1px solid #000; border-radius: 2px; cursor: nwse-resize; display: none; z-index: 6; }
+  body.salida #pvHandle { display: none !important; }
+  #pvBox { cursor: move; touch-action: none; }
+  #pvLayBar { grid-column: 1 / -1; grid-row: 5; display: none; flex-direction: column; gap: 4px; }
+  body.hasPv #pvLayBar { display: flex; }
+  .pvChips { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .pvChip { display: flex; align-items: center; gap: 5px; font-size: 11px; padding: 2px 8px; max-width: 190px; background: #202020; color: #aaa; border: 1px solid #444; border-radius: 4px; cursor: pointer; }
+  .pvChip span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pvChip.sel { border-color: #7fe0c4; color: #7fe0c4; box-shadow: 0 0 0 1px #7fe0c466; }
+  .pvChip .x { color: #ccc; padding: 0 3px; border-radius: 3px; }
+  .pvChip .x:hover { background: #a33; color: #fff; }
+  .pvHint { font-size: 11px; color: #777; }
+  #out .pvL { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 1; z-index: 100; }
+  #out:not(.isPv) .pvL { display: none; }
+  .slot .addlay { position: absolute; top: 2px; left: 24px; display: none; background: #7fe0c4; border: none; color: #062; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 3px; cursor: pointer; z-index: 3; }
+  body.hasPv .slot.hasf:hover .addlay { display: block; }
+  .slot.layered { box-shadow: 0 0 0 2px #c792ea; }
   .tfRow { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #ccc; }
   .tfRow input[type=range] { flex: 1; }
   .tfRow button { font-size: 12px; padding: 2px 8px; }
@@ -262,6 +281,7 @@
   <select id="role2" title="Qué muestra la salida 2"><option value="programa">Programa</option><option value="preview" selected>Preview</option></select>
   <button id="scrBtn" title="Analiza las pantallas y las salidas: pixeles, proporción y escala">📐 Pantallas</button>
   <button id="saveBtn" class="on">Guardar</button>
+  <span id="wlTag" title="Mantiene la pantalla encendida mientras el VJ esté abierto" style="font-size:12px;color:#777;margin-left:6px;white-space:nowrap">☀ pantalla: …</span>
   <span id="saveStatus" style="font-size:12px;color:#888"></span>
 </header>
 
@@ -272,10 +292,15 @@
   <div class="panel">
     <div class="tag">PREVIEW</div>
     <div class="xport"><button data-x="pv-back" title="Regresa 10 segundos">⏪ 10</button><button data-x="pv-play" title="Reproducir">▶</button><button data-x="pv-pause" title="Pausa">⏸</button><button data-x="pv-fwd" title="Adelanta 10 segundos">10 ⏩</button></div>
-    <div class="box" id="pvBox"><video id="pv" muted playsinline></video><img id="pvImg" alt=""></div>
+    <div class="box" id="pvBox"><div id="pvWin"><div id="pvFrame"><video id="pv" muted playsinline></video><img id="pvImg" alt=""><div id="pvLayers"></div></div></div><div id="pvHandle"></div></div>
     <div class="cap" id="pvName"></div>
     <div class="tl" id="tl"><div id="tlProg"></div><div id="tlHead"></div><div id="tlTip"><canvas id="tlCanvas" width="160" height="90"></canvas><span id="tlTime"></span></div></div>
     <div class="cap" id="tlLabel">0:00 / 0:00</div>
+    <div id="pvLayBar">
+      <div class="pvChips" id="pvChips"></div>
+      <div class="tfRow" id="tfRow"><button id="tfMinus" title="Achicar la capa seleccionada">−</button><input id="tfScale" type="range" min="10" max="400" step="1" value="100" title="Tamaño de la capa seleccionada"><button id="tfPlus" title="Agrandar la capa seleccionada">+</button><span id="tfScaleV">100%</span><button id="tfReset" title="Regresa la capa seleccionada al centro y a su tamaño normal">Centrar</button></div>
+      <div class="pvHint" id="pvHint"></div>
+    </div>
   </div>
   <div id="takeCol">
     <button id="takeBtn" title="Enter o Espacio">TAKE ▶</button>
@@ -283,7 +308,7 @@
   <div class="panel" id="progPanel">
     <div class="tag">PROGRAMA</div>
     <div class="xport"><button data-x="prog-back" title="Regresa 10 segundos">⏪ 10</button><button data-x="prog-play" title="Reproducir">▶</button><button data-x="prog-pause" title="Pausa">⏸</button><button data-x="prog-fwd" title="Adelanta 10 segundos">10 ⏩</button></div>
-    <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><div class="lay" id="lay1"><video id="vA" playsinline></video><video id="vB" playsinline></video><img id="iA" alt=""><img id="iB" alt=""></div><video id="pvOut" muted playsinline></video><img id="pvImgOut" alt=""></div></div></div><div id="tfHandle" title="Arrastra para cambiar el tamaño"></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
+    <div class="box" id="stage"><div id="frame"><div id="fmtBox"><div id="out"><div class="lay" id="lay1"><video id="vA" playsinline></video><video id="vB" playsinline></video><img id="iA" alt=""><img id="iB" alt=""></div><video id="pvOut" muted playsinline></video><img id="pvImgOut" alt=""></div></div></div><div class="cropH" data-m="lt" title="Ajustar corte"></div><div class="cropH" data-m="rt" title="Ajustar corte"></div><div class="cropH" data-m="lb" title="Ajustar corte"></div><div class="cropH" data-m="rb" title="Ajustar corte"></div><div class="cropH" data-m="c" title="Mover corte"></div></div>
     <div class="tl" id="ptl"><div id="ptlProg"></div><div id="ptlHead"></div></div>
     <div class="cap" id="ptlLabel">0:00 / 0:00</div>
     <div class="cap" id="progName"></div>
@@ -292,17 +317,7 @@
 
 </section>
   <div id="ctlPanel">
-    <div class="ctlTabs"><button class="on" data-tab="tabCapas">CAPAS</button><button data-tab="tabFormato">FORMATO</button></div>
-    <div class="ctlBody" id="tabCapas">
-      <div class="layHead"><span class="tag">ARRIBA = LA CAPA QUE SE VE ENCIMA</span><button id="layAdd" class="on" title="Agrega otra capa">+ Agregar capa</button></div>
-      <div id="layList"></div>
-      <div class="layAdj">
-        <div class="tag">AJUSTE DE LA CAPA SELECCIONADA: <b id="layAdjName" style="color:#7fe0c4"></b></div>
-        <div class="tfRow" id="tfRow"><button id="tfMinus" title="Achicar el video">−</button><input id="tfScale" type="range" min="10" max="400" step="1" value="100" title="Tamaño del video"><button id="tfPlus" title="Agrandar el video">+</button><span id="tfScaleV">100%</span></div>
-        <div class="layAdjBtns"><button id="tfReset" title="Vuelve el video al centro y a su tamaño normal">Centrar video</button> <span class="tag">Arrastra en el programa para moverla · rueda del mouse = tamaño</span></div>
-      </div>
-    </div>
-    <div class="ctlBody" id="tabFormato" style="display:none">
+    <div class="ctlBody" id="tabFormato">
       <div class="tag">FORMATO DEL PREVIEW</div>
     <div class="ratioBar"><label>Formato <select id="pvRatio"><option value="16 / 9">16:9</option><option value="4 / 5">4:5</option><option value="1 / 1">1:1</option><option value="custom">Medidas</option></select></label><span id="pvCustom" style="display:none"><input id="pvW" type="number" min="1" value="1920"> x <input id="pvH" type="number" min="1" value="1080"> px</span></div>
       <div class="tag" style="margin-top:12px">FORMATO DEL PROGRAMA</div>
@@ -318,19 +333,18 @@
     <button id="seqPlay" title="Reproduce la secuencia desde el cuadro seleccionado, en orden">▶ Play</button>
     <button id="seqStop" title="Detiene la secuencia (el programa sigue)">■ Parar</button>
     <button id="seqAdd" title="Agrega un cuadro vacío al final">+ Cuadro</button>
-    <button id="seqClear" title="Vacía la capa 1 de la secuencia">Vaciar capa 1</button>
+    <button id="seqClear" title="Quita todos los cuadros de la secuencia">Vaciar</button>
     <label><input type="checkbox" id="seqLoop"> Repetir secuencia</label>
     <button id="seqLock" title="Bloquea la secuencia para que no se hagan cambios y la deja en loop">🔓 Bloquear</button>
     <span id="seqInfo" style="color:#888"></span>
   </div>
   <div id="seqTl"><div id="seqProg"></div></div>
-  <div class="seqTabs"><button class="on" data-st="tlEd">LÍNEA DE TIEMPO</button><button data-st="laneArea">CUADROS POR CAPA</button></div>
+  <div class="seqTabs"><button class="on" data-st="tlEd">LÍNEA DE TIEMPO</button><button data-st="laneArea">CUADROS</button></div>
   <div id="tlEd">
     <div class="tlHeadRow"><span>LÍNEA DE TIEMPO</span> <span style="color:#888">arrastra un cuadro para moverlo · jala su borde derecho para ponerle tiempo · pica la regla para ir a ese punto</span> <label>Zoom <input type="range" id="tlZoom" min="2" max="40" value="10"></label> <span id="tlTotal" style="color:#888"></span></div>
     <div id="tlScroll"><div id="tlInner"><div id="tlRuler"></div><div class="tlTrack" id="tlTr1"></div><div id="tlPlayhead"></div></div></div>
   </div>
   <div id="laneArea" style="display:none">
-    <div class="laneTag"><span id="laneName1">CAPA 1 · fondo</span></div>
     <div id="seqList"></div>
   </div>
 </div>
@@ -355,10 +369,9 @@
     <li><b>Quitar y blackout:</b> QUITAR PROGRAMA (Q) saca de inmediato lo que está en el programa. Blackout (B) oscurece la salida.</li>
     <li><b>Salidas:</b> pica Abrir Salida 1 o 2. Arrastra la ventana a la pantalla Litetek y haz <b>doble clic</b> dentro para pantalla completa. Un clic dentro activa el sonido. En cada salida elige Programa o Preview.</li>
     <li><b>📐 Pantallas:</b> te dice la resolución real de cada pantalla y de las salidas (pixeles, proporción y escala de Windows), te deja igualar el formato del Programa a la pantalla LED con un clic, calcula el tamaño físico con el paso de pixel (o el paso con el ancho real) y muestra un patrón de prueba en las salidas.</li>
-    <li><b>Formato y tamaño:</b> en el PROGRAMA elige 16:9, 4:5, 1:1 o Medidas. Arrastra el video para moverlo, usa − y + o la barra para cambiar su tamaño, y Centrar video lo regresa a su lugar.</li>
-    <li><b>Capas:</b> en el panel de la izquierda pica <b>+ Agregar capa</b>. Con <b>▶ Poner preview</b> metes ahí el archivo del preview. Cada capa tiene ojo, opacidad, mezcla y candado. Elige una capa y arrastra en el programa para moverla; la rueda del mouse cambia el tamaño.</li>
-    <li><b>Secuencia con capas:</b> arrastra cuadros a la fila de cada capa; todas corren juntas con ▶ Play. <b>🔓 Bloquear</b> congela la secuencia (nadie la cambia) y la deja en loop.</li>
-    <li><b>Línea de tiempo:</b> arrastra los cuadros para ordenarlos, jala su borde derecho para ponerles tiempo y pica la regla para saltar a ese punto. <b>+ Nueva secuencia</b> crea otra y las cambias en la lista.</li>
+    <li><b>Formato y tamaño:</b> en el PROGRAMA elige 16:9, 4:5, 1:1 o Medidas. La posición y el tamaño de cada capa se ajustan en el PREVIEW (arrastrar, rueda del mouse o − / +, y Centrar).</li>
+    <li><b>Capas:</b> pica un cuadro para ponerlo como fondo en el PREVIEW. Para poner otra imagen o video encima, pasa el mouse sobre otro cuadro y pica <b>+ capa</b> (sale la capa 2, 3…). En el preview elige la capa con sus botoncitos, arrástrala para moverla y usa la rueda del mouse o − / + para el tamaño. Al dar TAKE, todo pasa al programa.</li>
+    <li><b>Línea de tiempo:</b> arrastra los cuadros para ordenarlos, jala su borde derecho para ponerles tiempo y pica la regla para saltar a ese punto. <b>+ Nueva secuencia</b> crea otra y las cambias en la lista. <b>🔓 Bloquear</b> congela la secuencia (nadie la cambia) y la deja en loop.</li>
     <li><b>Se guarda solo:</b> lo que subes (videos, imágenes, nombres y secuencias) queda guardado en este equipo y en este navegador. Úsalo siempre en el mismo Chrome. Si borras los datos del navegador, se pierde.</li>
     <li><b>Secuencia:</b> arrastra cuadros de ARCHIVOS o de speakers a SECUENCIA. ▶ Play los reproduce en orden. Cada cuadro tiene su tiempo (m:ss), y Repetir secuencia la vuelve a empezar. Mueve la barra para ir a un punto; al dar TAKE, el programa arranca desde ahí.</li>
     <li><b>Guardar:</b> guarda la estructura (nombres, detalles, miniaturas y secuencia) en este navegador. Los videos no viajan con el archivo: si lo abres en otra computadora, hay que cargarlos otra vez.</li>
@@ -454,6 +467,31 @@ mediabunny/dist/modules/src/index.js:
   const OUTPUT = !!MODE;
   if (OUTPUT) document.body.classList.add('salida');
   const COLS = 8;
+
+  // ---- Mantener la pantalla encendida (Screen Wake Lock) ----
+  (function () {
+    let lock = null;
+    const tag = document.getElementById('wlTag');
+    function show(on, txt) {
+      if (!tag) return;
+      tag.textContent = '☀ pantalla: ' + txt;
+      tag.style.color = on ? '#7ee0c3' : '#e0a050';
+    }
+    async function acquire() {
+      if (!('wakeLock' in navigator)) { show(false, 'no compatible'); return; }
+      if (document.visibilityState !== 'visible' || lock) return;
+      try {
+        lock = await navigator.wakeLock.request('screen');
+        show(true, 'siempre encendida');
+        lock.addEventListener('release', function () { lock = null; show(false, 'reconectando…'); if (document.visibilityState === 'visible') setTimeout(acquire, 300); });
+      } catch (e) { lock = null; show(false, 'bloqueada (' + (e && e.name || 'error') + ')'); }
+    }
+    document.addEventListener('visibilitychange', acquire);
+    window.addEventListener('focus', acquire);
+    ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, acquire, { passive: true }); });
+    setInterval(acquire, 15000);
+    acquire();
+  })();
   const LS_KEY = 'sinergetico-vj-show';
 
   const out = document.getElementById('out');
@@ -523,12 +561,12 @@ mediabunny/dist/modules/src/index.js:
   let seq = [];
   let seqIdx = -1, seqPlaying = false;
   let seqLocked = false;
-  // capas: la 1 (crossfade A/B con TAKE) y las extra (XL), cada una con su opacidad, mezcla y secuencia
-  const L1 = { n: 1, name: 'Capa 1', opacity: 1, visible: true, locked: false, blend: 'normal', custom: false, wrap: document.getElementById('lay1') };
+  // programa: la capa 1 (crossfade A/B con TAKE) y las capas de encima (XL), que salen de las capas armadas en el preview
+  const L1 = { n: 1, wrap: document.getElementById('lay1') };
   const XL = [];
   const allLayers = () => [L1].concat(XL);
   const lay = n => (n === 1 ? L1 : XL[n - 2]);
-  let sequences = [{ name: 'Secuencia 1', lanes: [seq] }], curSeq = 0;
+  let sequences = [{ name: 'Secuencia 1', items: seq }], curSeq = 0;
   let tlReady = false, tlPps = 10;
   let autoOK = false, saveTimer = null;
   // guarda solo en este equipo (navegador), sin que tengas que picar Guardar
@@ -539,7 +577,8 @@ mediabunny/dist/modules/src/index.js:
   }
   window.addEventListener('pagehide', () => { if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; saveShow(true); } });
   // capa 2 del program: se ve encima de la capa 1, con su propia posición y tamaño
-  let selLayer = 1;
+  // preview con capas: pvBaseTf = posición del fondo, pvComp = capas de encima (capa 2, 3…)
+  let pvBaseTf = { x: 0, y: 0, s: 1 }, pvComp = [], selPv = 1;
   const L2_TF = { x: 0.25, y: 0.25, s: 0.5 };
   let blackout = false;
   let pendingCell = null;
@@ -559,7 +598,6 @@ mediabunny/dist/modules/src/index.js:
   const outWins = { 1: null, 2: null };
   function postOutputs(m) {
     if (m.t === 'play' && m.norep === undefined) m.norep = seqPlaying;
-    if (m.t === 'playL' && m.norep === undefined) { const LL = lay(m.n); m.norep = !!(LL && LL.playing); }
     for (const n of [1, 2]) {
       const w = outWins[n];
       if (w && !w.closed) w.postMessage(m, '*');
@@ -600,14 +638,14 @@ mediabunny/dist/modules/src/index.js:
     w.postMessage({ t: 'fmt', ratio: progRatio }, '*');
     w.postMessage({ t: 'crop', crop: crop }, '*');
     w.postMessage({ t: 'layers', count: XL.length + 1 }, '*');
-    allLayers().forEach(L => w.postMessage({ t: 'lay', n: L.n, opacity: L.opacity, visible: L.visible, blend: L.blend }, '*'));
     if (activeId != null) w.postMessage({ t: 'play', id: activeId, tf: (cells.get(activeId) || {}).tf || null, norep: seqPlaying }, '*');
-    XL.forEach(L => { if (L.id != null) w.postMessage({ t: 'playL', n: L.n, id: L.id, tf: L.tf, norep: !!L.playing }, '*'); });
+    XL.forEach(L => { if (L.id != null) w.postMessage({ t: 'playL', n: L.n, id: L.id, tf: L.tf }, '*'); });
     const n = outWins[1] === w ? 1 : 2;
     w.postMessage({ t: 'role', role: outRole[n] }, '*');
     if (previewId != null) {
       w.postMessage({ t: 'pvSet', id: previewId, mode: (cells.get(previewId) || {}).mode || 'once' }, '*');
       w.postMessage({ t: 'pvState', playing: !pv.paused, pos: pv.currentTime }, '*');
+      w.postMessage(pvCompMsg(), '*');
     }
   }
 
@@ -819,22 +857,13 @@ mediabunny/dist/modules/src/index.js:
         while (XL.length + 1 > m.count) removeExtraLayer(XL.length + 1);
         break;
       case 'layDel': removeExtraLayer(m.n); break;
-      case 'lay': {
-        const L = lay(m.n);
-        if (L) { L.opacity = m.opacity; L.visible = m.visible; L.blend = m.blend; applyLayProps(L); }
-        break;
-      }
       case 'playL': {
         const L = lay(m.n), c = cells.get(m.id);
         if (L && c && c.url) triggerX(L, c, m.tf, m.start || 0, !!m.norep);
         break;
       }
-      case 'tfL': {
-        const L = lay(m.n);
-        if (L) { L.tf = m.tf; applyTf(layEl(L), m.tf); }
-        break;
-      }
-      case 'stopL': { const L = lay(m.n); if (L) stopX(L); break; }
+      case 'stopL': { const L = lay(m.n); if (L) { if (m.fade) fadeStopX(L); else stopX(L); } break; }
+      case 'pvComp': outPvComp(m); break;
       case 'stop1': stopLayer1(); break;
       case 'role':
         out.classList.toggle('isPv', m.role === 'preview');
@@ -860,6 +889,7 @@ mediabunny/dist/modules/src/index.js:
         if (m.playing) pvOut.play().catch(() => {}); else pvOut.pause();
         break;
       case 'pvClear':
+        outPvComp({ base: null, layers: [] });
         pvOut.pause(); pvOut.removeAttribute('src'); pvOut.load();
         pvImgOut.removeAttribute('src'); pvImgOut.style.display = 'none';
         break;
@@ -984,6 +1014,7 @@ mediabunny/dist/modules/src/index.js:
   }
 
   function removeCell(c) {
+    dropCellFromPv(c.id);
     if (activeId === c.id) stopOutput();
     if (previewId === c.id) clearPreview();
     if (c.url) { URL.revokeObjectURL(c.url); postOutputs({ t: 'clear', id: c.id }); }
@@ -1041,18 +1072,19 @@ mediabunny/dist/modules/src/index.js:
                    '<span class="name"></span>' +
                    '<button class="edit" title="Editar nombre y detalles">✎</button>' +
                    '<button class="clear" title="Quitar video">✕</button>' +
+                   '<button class="addlay" title="Poner este archivo encima del preview como una capa nueva">+ capa</button>' +
                    '<span class="modes">' +
                    '<button data-m="once" title="Una vez: al terminar se queda en el último cuadro"><svg viewBox="0 0 16 16"><path d="M2 8h11M9 4l4 4-4 4"/></svg></button>' +
                    '<button data-m="loop" title="Loop: se repite sin parar"><svg viewBox="0 0 16 16"><path d="M13.5 7A5.5 5.5 0 0 0 3.6 4.6M2.5 9a5.5 5.5 0 0 0 9.9 2.4"/><path d="M3 1.8v3h3M13 14.2v-3h-3"/></svg></button>' +
                    '<button data-m="bounce" title="Rebote: va hacia adelante y luego hacia atrás"><svg viewBox="0 0 16 16"><path d="M1.5 8h13M4.5 5l-3 3 3 3M11.5 5l3 3-3 3"/></svg></button></span>';
     c.el = el;
     el.addEventListener('click', (e) => {
-      if (e.target.closest('.clear') || e.target.closest('.edit') || e.target.closest('.modes')) return;
+      if (e.target.closest('.clear') || e.target.closest('.edit') || e.target.closest('.modes') || e.target.closest('.addlay')) return;
       if (c.url) setPreview(c);
       else { pendingCell = c; picker.click(); }
     });
     el.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.clear') || e.target.closest('.edit') || e.target.closest('.modes')) return;
+      if (e.target.closest('.clear') || e.target.closest('.edit') || e.target.closest('.modes') || e.target.closest('.addlay')) return;
       if (c.url) take(c);
     });
     el.addEventListener('dragover', (e) => { e.preventDefault(); el.classList.add('dragover'); });
@@ -1070,6 +1102,8 @@ mediabunny/dist/modules/src/index.js:
       if (b && c.url) setCellMode(c, b.dataset.m);
     });
     el.querySelector('.modes').addEventListener('dblclick', (e) => e.stopPropagation());
+    el.querySelector('.addlay').addEventListener('click', (e) => { e.stopPropagation(); if (c.url) addPvLayer(c); });
+    el.querySelector('.addlay').addEventListener('dblclick', (e) => e.stopPropagation());
     el.querySelector('.clear').addEventListener('click', async (e) => {
       e.stopPropagation();
       if (!c.url) return;
@@ -1096,6 +1130,8 @@ mediabunny/dist/modules/src/index.js:
     el.classList.toggle('preview', c.id === previewId);
     el.querySelector('.name').textContent = c.url ? c.name : '';
     el.classList.toggle('hasv', !!c.url && !isImg(c));
+    el.classList.toggle('hasf', !!c.url);
+    el.classList.toggle('layered', pvComp.some(P => P.id === c.id));
     const md = c.mode || 'once';
     el.querySelectorAll('.modes button').forEach(b => b.classList.toggle('on', b.dataset.m === md));
     el.style.backgroundImage = c.thumb ? 'url(' + c.thumb + ')' : '';
@@ -1105,7 +1141,6 @@ mediabunny/dist/modules/src/index.js:
 
   function renderAll() {
     scheduleSave();
-    updateLayerNow();
     cells.forEach(updateSlotEl);
     const ac = activeId != null ? cells.get(activeId) : null;
     progName.textContent = ac && ac.url ? ac.name : '';
@@ -1469,6 +1504,7 @@ mediabunny/dist/modules/src/index.js:
 
   function clearCell(c) {
     if (!c.url) return;
+    dropCellFromPv(c.id);
     if (activeId === c.id) stopOutput();
     if (previewId === c.id) clearPreview();
     URL.revokeObjectURL(c.url);
@@ -1578,7 +1614,7 @@ mediabunny/dist/modules/src/index.js:
         }))
       }));
       for (const c of cells.values()) if (c.file && !c.idbSaved && !isBig(c)) { if (c.fileHandle) { await idbPut('h' + c.id, c.fileHandle); try { await idbDel('f' + c.id); } catch (err) {} } else await idbPut('f' + c.id, c.file); c.idbSaved = true; }
-      localStorage.setItem(LS_KEY, JSON.stringify({ days: structure, seq: seq, seq2: (XL[0] ? XL[0].seq : []), locked: seqLocked, sequences: (stashSeq(), sequences.map(q => ({ name: q.name, lanes: q.lanes }))), cur: curSeq, layers: allLayers().map(L => ({ name: L.name, opacity: L.opacity, visible: L.visible, locked: L.locked, blend: L.blend })) }));
+      localStorage.setItem(LS_KEY, JSON.stringify({ days: structure, locked: seqLocked, sequences: (stashSeq(), sequences.map(q => ({ name: q.name, items: q.items }))), cur: curSeq }));
       const nBig = [...cells.values()].filter(isBig).length;
       setStatus((quiet ? 'Guardado en este equipo ' : 'Guardado ') + new Date().toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' }) + (nBig ? ' · ' + nBig + ' archivo(s) de más de 1 GB no se guardan (cárgalos de nuevo al reabrir)' : ''));
     } catch (err) {
@@ -1610,21 +1646,15 @@ mediabunny/dist/modules/src/index.js:
       nextId = maxId + 1;
       const mp = a => (Array.isArray(a) ? a : []).map(x => (x && typeof x === 'object') ? x : { id: x, dur: null });
       if (Array.isArray(data.sequences) && data.sequences.length) {
-        sequences = data.sequences.map((q, i) => ({ name: (q && q.name) || ('Secuencia ' + (i + 1)), lanes: (q && Array.isArray(q.lanes) && q.lanes.length) ? q.lanes.map(mp) : [mp(q && q.seq), mp(q && q.seq2)] }));
+        sequences = data.sequences.map((q, i) => ({ name: (q && q.name) || ('Secuencia ' + (i + 1)), items: mp(q && (q.items || (q.lanes && q.lanes[0]) || q.seq)) }));
       } else {
-        sequences = [{ name: 'Secuencia 1', lanes: [mp(data.seq), mp(data.seq2)] }];
+        sequences = [{ name: 'Secuencia 1', items: mp(data.seq) }];
       }
       curSeq = Math.min(Math.max(0, +data.cur || 0), sequences.length - 1);
       seqLocked = !!data.locked;
-      const lp = Array.isArray(data.layers) ? data.layers : [];
-      resetLayers(Math.max(2, lp.length, ...sequences.map(q => q.lanes.length)), lp);
       applyCurSeq();
-      syncLayersToOutputs();
       renderSeqSel();
-      renderLayerPanel();
       renderSeq();
-      renderLanes();
-      applyLock();
       applyLock();
       for (const c of cells.values()) {
         if (c.hasFile && c.viaHandle) {
@@ -1656,7 +1686,9 @@ mediabunny/dist/modules/src/index.js:
   // ---- Preview ----
   function setPreview(c) {
     if (!c.url) return;
+    const same = previewId === c.id;
     previewId = c.id;
+    if (!same) { clearPvLayers(); pvBaseTf = Object.assign({}, c.tf || DEF_TF); selPv = 1; }
     if (isImg(c)) {
       pv.pause(); pv.removeAttribute('src'); pv.load();
       pvImg.src = c.url; pvImg.style.display = 'block';
@@ -1669,12 +1701,19 @@ mediabunny/dist/modules/src/index.js:
       thumbV.src = c.url;
     }
     pvName.textContent = c.name;
+    applyBaseTf();
     postOutputs({ t: 'pvSet', id: c.id, mode: seqPlaying ? 'once' : (c.mode || 'once') });
+    postPvComp();
+    renderPvChips();
+    layoutPvComp();
     renderAll();
   }
 
   function clearPreview() {
     previewId = null;
+    clearPvLayers();
+    pvBaseTf = Object.assign({}, DEF_TF);
+    renderPvChips();
     pvImg.removeAttribute('src'); pvImg.style.display = 'none';
     pv.pause();
     pv.removeAttribute('src');
@@ -1689,10 +1728,27 @@ mediabunny/dist/modules/src/index.js:
   function take(c) {
     if (!c) c = cells.get(previewId);
     if (!c || !c.url) return;
-    const startAt = (c.id === previewId && pv.currentTime) ? pv.currentTime : 0;
+    const fromPv = c.id === previewId;
+    const startAt = (fromPv && pv.currentTime) ? pv.currentTime : 0;
+    if (fromPv) c.tf = Object.assign({}, pvBaseTf);
     sendOpts();
     postOutputs({ t: 'play', id: c.id, tf: c.tf || null, start: startAt });
     trigger(c, startAt);
+    // capas de encima: lo que se ve en el preview es lo que pasa al programa
+    const top = fromPv ? pvComp : [];
+    ensureProgLayers(top.length + 1);
+    XL.forEach((L, k) => {
+      const P = top[k], cc = P && cells.get(P.id);
+      if (P && cc && cc.url) {
+        const tf = Object.assign({}, P.tf);
+        const st = P.el.tagName === 'VIDEO' ? (P.el.currentTime || 0) : 0;
+        postOutputs({ t: 'playL', n: L.n, id: P.id, tf: tf, start: st, norep: seqPlaying });
+        triggerX(L, cc, tf, st, seqPlaying);
+      } else if (L.id != null) {
+        postOutputs({ t: 'stopL', n: L.n, fade: true });
+        fadeStopX(L);
+      }
+    });
   }
 
   // ---- Línea de tiempo del preview ----
@@ -1831,7 +1887,6 @@ mediabunny/dist/modules/src/index.js:
   });
 
   // ---- Posición y tamaño del video dentro del cuadro 16:9 (por clip) ----
-  const tfHandle = document.getElementById('tfHandle');
   const DEF_TF = { x: 0, y: 0, s: 1 };
   function applyTf(v, tf) {
     if (!v) return;
@@ -1839,15 +1894,6 @@ mediabunny/dist/modules/src/index.js:
     v.style.transform = 'translate(' + (t.x * 100) + '%, ' + (t.y * 100) + '%) scale(' + t.s + ')';
   }
   function activeCell() { return activeId != null ? cells.get(activeId) : null; }
-  function updateTfHandle() {
-    if (OUTPUT || !editCrop || !selOk()) { tfHandle.style.display = 'none'; return; }
-    const t = selGetTf();
-    const sr = stage.getBoundingClientRect(), br = frame.getBoundingClientRect();
-    const W = br.width, H = br.height;
-    tfHandle.style.display = 'block';
-    tfHandle.style.left = (br.left - sr.left + W / 2 + t.x * W + t.s * W / 2) + 'px';
-    tfHandle.style.top = (br.top - sr.top + H / 2 + t.y * H + t.s * H / 2) + 'px';
-  }
   function parseAr(ar) {
     const [a, b] = String(ar).split('/').map(Number);
     return (a / b) || 16 / 9;
@@ -1874,7 +1920,7 @@ mediabunny/dist/modules/src/index.js:
     out.style.height = FH + 'px';
     out.style.left = (-crop.x * FW) + 'px';
     out.style.top = (-crop.y * FH) + 'px';
-    updateTfHandle();
+    layoutPvComp();
     updateCropHandles();
   }
   window.addEventListener('resize', fitFormat);
@@ -1887,7 +1933,6 @@ mediabunny/dist/modules/src/index.js:
     editCrop = !editCrop;
     editCropBtn.classList.toggle('on', editCrop);
     stage.classList.toggle('editCrop', editCrop);
-    updateTfHandle();
     updateCropHandles();
   });
   const cropHandles = document.querySelectorAll('.cropH');
@@ -1951,95 +1996,199 @@ mediabunny/dist/modules/src/index.js:
     h.addEventListener('pointerup', endCrop);
     h.addEventListener('pointercancel', endCrop);
   });
-  function selEl() { const L = lay(selLayer); return L ? layEl(L) : null; }
-  function selOk() { const L = lay(selLayer); return !!L && !L.locked && !!selEl() && (selLayer !== 1 || !!activeCell()); }
-  function selGetTf() { if (selLayer === 1) return (activeCell() || {}).tf || DEF_TF; const L = lay(selLayer); return (L && L.tf) || L2_TF; }
-  function setTf(t) {
-    if (!selOk()) return;
-    if (selLayer === 1) {
-      activeCell().tf = t;
-      applyTf(progVid(), t);
-      postOutputs({ t: 'tf', tf: t });
-    } else {
-      const L = lay(selLayer);
-      L.tf = t;
-      applyTf(layEl(L), t);
-      postOutputs({ t: 'tfL', n: selLayer, tf: t });
-    }
-    updateTfHandle();
-    syncScaleControl();
-  }
-  function selectLayer(n) {
-    if (!lay(n)) n = 1;
-    selLayer = n;
-    renderLayerPanel();
+  // ---- Preview con capas: el fondo y las capas de encima se acomodan aquí; TAKE lo manda al programa ----
+  const pvBox = document.getElementById('pvBox'), pvWin = document.getElementById('pvWin'), pvFrame = document.getElementById('pvFrame');
+  const pvLayersEl = document.getElementById('pvLayers'), pvHandle = document.getElementById('pvHandle'), pvChips = document.getElementById('pvChips');
+  const tfScale = document.getElementById('tfScale'), tfScaleV = document.getElementById('tfScaleV');
+  const selPvOk = () => previewId != null && (selPv === 1 || !!pvComp[selPv - 2]);
+  const selTfGet = () => (selPv === 1 ? pvBaseTf : (pvComp[selPv - 2] || {}).tf) || DEF_TF;
+  function applyBaseTf() { applyTf(pv, pvBaseTf); applyTf(pvImg, pvBaseTf); }
+  function pvCompMsg() { return { t: 'pvComp', base: pvBaseTf, layers: pvComp.map(P => ({ id: P.id, tf: P.tf })) }; }
+  function postPvComp() { postOutputs(pvCompMsg()); }
+  // el preview imita el programa: cuadro 16:9 con la ventana de corte del formato elegido
+  function layoutPvComp() {
+    if (OUTPUT || !pvWin) return;
+    fitBox(pvWin, pvBox, (crop.w * 16) / (crop.h * 9));
+    const FW = pvWin.clientWidth / crop.w, FH = pvWin.clientHeight / crop.h;
+    pvFrame.style.width = FW + 'px';
+    pvFrame.style.height = FH + 'px';
+    pvFrame.style.left = (-crop.x * FW) + 'px';
+    pvFrame.style.top = (-crop.y * FH) + 'px';
     updateTfHandle();
   }
-  let tfDrag = null;
-  stage.addEventListener('pointerdown', (e) => {
-    if (OUTPUT || e.button !== 0 || !selOk()) return;
-    const t0 = Object.assign({}, selGetTf());
-    tfDrag = { mode: e.target === tfHandle ? 'scale' : 'move', sx: e.clientX, sy: e.clientY, t0: t0 };
-    if (tfDrag.mode === 'scale') {
-      const r = frame.getBoundingClientRect();
-      tfDrag.cx = r.left + r.width / 2;
-      tfDrag.cy = r.top + r.height / 2;
-      tfDrag.d0 = Math.hypot(e.clientX - tfDrag.cx, e.clientY - tfDrag.cy) || 1;
-    }
-    stage.setPointerCapture(e.pointerId);
-    e.preventDefault();
-  });
-  stage.addEventListener('pointermove', (e) => {
-    if (!tfDrag) return;
-    const r = frame.getBoundingClientRect();
-    const t = Object.assign({}, tfDrag.t0);
-    if (tfDrag.mode === 'move') {
-      t.x = tfDrag.t0.x + (e.clientX - tfDrag.sx) / r.width;
-      t.y = tfDrag.t0.y + (e.clientY - tfDrag.sy) / r.height;
-    } else {
-      const d = Math.hypot(e.clientX - tfDrag.cx, e.clientY - tfDrag.cy);
-      t.s = Math.min(4, Math.max(0.1, tfDrag.t0.s * d / tfDrag.d0));
-    }
-    setTf(t);
-  });
-  const endTfDrag = (e) => {
-    if (!tfDrag) return;
-    tfDrag = null;
-    try { stage.releasePointerCapture(e.pointerId); } catch (err) {}
-  };
-  stage.addEventListener('pointerup', endTfDrag);
-  stage.addEventListener('pointercancel', endTfDrag);
-  stage.addEventListener('wheel', (e) => {
-    if (OUTPUT || !selOk()) return;
-    e.preventDefault();
-    const t = Object.assign({}, selGetTf());
-    t.s = Math.min(4, Math.max(0.1, t.s * (e.deltaY < 0 ? 1.05 : 0.95)));
-    setTf(t);
-  }, { passive: false });
-  document.getElementById('tfReset').addEventListener('click', () => { if (!OUTPUT) setTf(Object.assign({}, DEF_TF)); });
-
-  // ---- Control manual del tamaño (debajo del programa) ----
-  const tfScale = document.getElementById('tfScale');
-  const tfScaleV = document.getElementById('tfScaleV');
+  function updateTfHandle() {
+    if (OUTPUT || !pvHandle) return;
+    if (!selPvOk()) { pvHandle.style.display = 'none'; return; }
+    const t = selTfGet();
+    const br = pvFrame.getBoundingClientRect(), pr = pvBox.getBoundingClientRect();
+    const W = br.width, H = br.height;
+    pvHandle.style.display = 'block';
+    pvHandle.style.left = (br.left - pr.left - pvBox.clientLeft + W / 2 + t.x * W + t.s * W / 2) + 'px';
+    pvHandle.style.top = (br.top - pr.top - pvBox.clientTop + H / 2 + t.y * H + t.s * H / 2) + 'px';
+  }
+  if (typeof ResizeObserver !== 'undefined' && !OUTPUT) new ResizeObserver(() => layoutPvComp()).observe(pvBox);
   function syncScaleControl() {
-    const pct = Math.round((selEl() ? selGetTf().s : 1) * 100);
+    const pct = Math.round((selPvOk() ? selTfGet().s : 1) * 100);
     tfScale.value = pct;
     tfScaleV.textContent = pct + '%';
   }
-  function setScale(pct) {
-    if (!selOk()) return;
-    const t = Object.assign({}, selGetTf());
-    t.s = Math.min(4, Math.max(0.1, pct / 100));
-    setTf(t);
+  function selSetTf(t) {
+    if (!selPvOk()) return;
+    if (selPv === 1) { pvBaseTf = t; applyBaseTf(); }
+    else { const P = pvComp[selPv - 2]; P.tf = t; applyTf(P.el, t); }
+    postPvComp();
+    updateTfHandle();
     syncScaleControl();
   }
-  function stepScale(d) {
-    if (!selOk()) return;
-    setScale(Math.round(selGetTf().s * 100) + d);
+  function setScale(pct) {
+    if (!selPvOk()) return;
+    const t = Object.assign({}, selTfGet());
+    t.s = Math.min(4, Math.max(0.1, pct / 100));
+    selSetTf(t);
   }
   tfScale.addEventListener('input', () => { if (!OUTPUT) setScale(+tfScale.value); });
-  document.getElementById('tfMinus').addEventListener('click', () => { if (!OUTPUT) stepScale(-5); });
-  document.getElementById('tfPlus').addEventListener('click', () => { if (!OUTPUT) stepScale(5); });
+  document.getElementById('tfMinus').addEventListener('click', () => { if (!OUTPUT && selPvOk()) setScale(Math.round(selTfGet().s * 100) - 5); });
+  document.getElementById('tfPlus').addEventListener('click', () => { if (!OUTPUT && selPvOk()) setScale(Math.round(selTfGet().s * 100) + 5); });
+  document.getElementById('tfReset').addEventListener('click', () => { if (!OUTPUT) selSetTf(Object.assign({}, DEF_TF)); });
+  let pvDrag = null;
+  pvBox.addEventListener('pointerdown', (e) => {
+    if (OUTPUT || e.button !== 0 || !selPvOk()) return;
+    const t0 = Object.assign({}, selTfGet());
+    const fr = pvFrame.getBoundingClientRect();
+    pvDrag = { mode: e.target === pvHandle ? 'scale' : 'move', sx: e.clientX, sy: e.clientY, t0: t0, W: fr.width, H: fr.height };
+    if (pvDrag.mode === 'scale') {
+      pvDrag.cx = fr.left + fr.width / 2 + t0.x * fr.width;
+      pvDrag.cy = fr.top + fr.height / 2 + t0.y * fr.height;
+      pvDrag.d0 = Math.hypot(e.clientX - pvDrag.cx, e.clientY - pvDrag.cy) || 1;
+    }
+    pvBox.setPointerCapture(e.pointerId);
+    e.preventDefault();
+  });
+  pvBox.addEventListener('pointermove', (e) => {
+    if (!pvDrag) return;
+    const t = Object.assign({}, pvDrag.t0);
+    if (pvDrag.mode === 'move') {
+      t.x = pvDrag.t0.x + (e.clientX - pvDrag.sx) / pvDrag.W;
+      t.y = pvDrag.t0.y + (e.clientY - pvDrag.sy) / pvDrag.H;
+    } else {
+      const d = Math.hypot(e.clientX - pvDrag.cx, e.clientY - pvDrag.cy);
+      t.s = Math.min(4, Math.max(0.1, pvDrag.t0.s * d / pvDrag.d0));
+    }
+    selSetTf(t);
+  });
+  const endPvDrag = (e) => {
+    if (!pvDrag) return;
+    pvDrag = null;
+    try { pvBox.releasePointerCapture(e.pointerId); } catch (err) {}
+  };
+  pvBox.addEventListener('pointerup', endPvDrag);
+  pvBox.addEventListener('pointercancel', endPvDrag);
+  pvBox.addEventListener('wheel', (e) => {
+    if (OUTPUT || !selPvOk()) return;
+    e.preventDefault();
+    const t = Object.assign({}, selTfGet());
+    t.s = Math.min(4, Math.max(0.1, t.s * (e.deltaY < 0 ? 1.05 : 0.95)));
+    selSetTf(t);
+  }, { passive: false });
+
+  function renderPvChips() {
+    document.body.classList.toggle('hasPv', previewId != null);
+    if (OUTPUT) return;
+    let h = '';
+    if (previewId != null) {
+      const items = [{ n: 1, name: (cells.get(previewId) || {}).name || '' }].concat(pvComp.map((P, k) => ({ n: k + 2, name: (cells.get(P.id) || {}).name || '' })));
+      items.forEach(it => {
+        h += '<button class="pvChip' + (it.n === selPv ? ' sel' : '') + '" data-n="' + it.n + '" title="Elegir esta capa para moverla y cambiarle el tamaño"><b>' + it.n + '</b><span class="nm">' + (it.n === 1 ? 'fondo · ' : '') + escH(it.name || 'sin nombre') + '</span>' + (it.n > 1 ? '<span class="x" title="Quitar esta capa">✕</span>' : '') + '</button>';
+      });
+    }
+    pvChips.innerHTML = h;
+    document.getElementById('pvHint').textContent = pvComp.length
+      ? 'Arrastra en el preview para mover la capa elegida · rueda del mouse o − + para el tamaño · TAKE manda todo al programa.'
+      : 'Para poner otra imagen o video encima: pasa el mouse sobre otro cuadro y pica "+ capa".';
+    syncScaleControl();
+    updateTfHandle();
+  }
+  function clearPvLayers() {
+    pvComp.forEach(P => { try { P.el.pause && P.el.pause(); } catch (err) {} P.el.remove(); });
+    pvComp = [];
+    selPv = 1;
+    refreshSlots();
+  }
+  function refreshSlots() { cells.forEach(updateSlotEl); }
+  function addPvLayer(c) {
+    if (!c || !c.url) return;
+    if (previewId == null) { setPreview(c); return; }
+    const img = isImg(c);
+    const el = document.createElement(img ? 'img' : 'video');
+    el.className = 'pvL';
+    if (!img) { el.muted = true; el.setAttribute('playsinline', ''); }
+    el.src = c.url;
+    const tf = Object.assign({}, L2_TF);
+    applyTf(el, tf);
+    pvLayersEl.appendChild(el);
+    if (!img) { applyMode(el, c.mode || 'once'); el.play().catch(() => {}); }
+    pvComp.push({ id: c.id, tf: tf, el: el });
+    selPv = pvComp.length + 1;
+    postPvComp();
+    renderPvChips();
+    refreshSlots();
+  }
+  function removePvLayer(n) {
+    const P = pvComp[n - 2];
+    if (!P) return;
+    try { P.el.pause && P.el.pause(); } catch (err) {}
+    P.el.remove();
+    pvComp.splice(n - 2, 1);
+    if (selPv > pvComp.length + 1) selPv = pvComp.length + 1;
+    if (selPv === n) selPv = Math.min(n, pvComp.length + 1);
+    postPvComp();
+    renderPvChips();
+    refreshSlots();
+  }
+  function dropCellFromPv(id) {
+    for (let k = pvComp.length - 1; k >= 0; k--) if (pvComp[k].id === id) removePvLayer(k + 2);
+  }
+  pvChips.addEventListener('click', async (e) => {
+    const chip = e.target.closest('.pvChip');
+    if (!chip) return;
+    const n = +chip.dataset.n;
+    if (e.target.closest('.x')) {
+      const P = pvComp[n - 2];
+      if (!P) return;
+      const c = cells.get(P.id);
+      if (!(await askConfirm('¿Quitar la capa ' + n + '?', '"' + ((c && c.name) || 'Sin nombre') + '" sale del preview. El archivo sigue en su cuadro.', 'Sí, quitar'))) return;
+      if (pvComp[n - 2] === P) removePvLayer(n);
+      return;
+    }
+    selPv = n;
+    renderPvChips();
+  });
+  // lado de la salida: capas del preview cuando esa salida muestra el Preview
+  const pvOutLayers = [];
+  function outPvComp(m) {
+    if (!OUTPUT) return;
+    if (m.base) { applyTf(pvOut, m.base); applyTf(pvImgOut, m.base); }
+    const list = m.layers || [];
+    while (pvOutLayers.length > list.length) { const o = pvOutLayers.pop(); o.el.remove(); }
+    list.forEach((P, k) => {
+      const c = cells.get(P.id);
+      if (!c || !c.url) return;
+      let o = pvOutLayers[k];
+      if (!o || o.id !== P.id) {
+        if (o) o.el.remove();
+        const img = isImg(c);
+        const el = document.createElement(img ? 'img' : 'video');
+        el.className = 'pvL';
+        if (!img) { el.muted = true; el.setAttribute('playsinline', ''); }
+        el.src = c.url;
+        out.appendChild(el);
+        if (!img) { applyMode(el, c.mode || 'once'); el.play().catch(() => {}); }
+        o = pvOutLayers[k] = { id: P.id, el: el };
+      }
+      applyTf(o.el, P.tf);
+      o.el.style.zIndex = 100 + k;
+    });
+  }
 
   // ---- Secuencia: cuadros que se reproducen en orden, cada uno con su tiempo ----
   // seq items: { id: cellId | null, dur: seconds | null }  (null = el video completo)
@@ -2178,10 +2327,10 @@ mediabunny/dist/modules/src/index.js:
     v.addEventListener('timeupdate', () => { if (seqPlaying && progVid() === v) updateSeqBar(); });
   });
   pv.addEventListener('timeupdate', () => { if (!seqPlaying) updateSeqBar(); });
-  document.getElementById('seqPlay').addEventListener('click', () => { playSeqFrom(Math.max(0, seqIdx)); XL.forEach(L => { if (anyLanePlayable(L)) laneFrom(L, Math.max(0, L.idx)); }); });
-  document.getElementById('seqStop').addEventListener('click', () => { stopSeq(); XL.forEach(laneStop); });
+  document.getElementById('seqPlay').addEventListener('click', () => { playSeqFrom(Math.max(0, seqIdx)); });
+  document.getElementById('seqStop').addEventListener('click', () => { stopSeq(); });
   document.getElementById('seqAdd').addEventListener('click', () => { if (seqLocked) return; seq.push({ id: null, dur: null }); renderSeq(); });
-  document.getElementById('seqClear').addEventListener('click', async () => { if (seqLocked || !seq.length) return; if (!(await askConfirm('¿Vaciar la capa 1?', 'Se quitan los ' + seq.length + ' elementos de la secuencia de esta capa. Los videos siguen en sus cuadros.', 'Sí, vaciar'))) return; seq = []; seqIdx = -1; stopSeq(); });
+  document.getElementById('seqClear').addEventListener('click', async () => { if (seqLocked || !seq.length) return; if (!(await askConfirm('¿Vaciar la secuencia?', 'Se quitan los ' + seq.length + ' elementos de la secuencia. Los videos siguen en sus cuadros.', 'Sí, vaciar'))) return; seq = []; seqIdx = -1; stopSeq(); });
   seqList.addEventListener('change', (e) => {
     if (seqLocked || !e.target.classList.contains('dur')) return;
     const i = +e.target.closest('.seqSlot').dataset.i;
@@ -2261,20 +2410,9 @@ mediabunny/dist/modules/src/index.js:
   });
   renderSeq();
 
-  // ======== CAPAS ========
-  const BLEND = { normal: 'normal', add: 'plus-lighter', screen: 'screen', multiply: 'multiply' };
-  function applyLayProps(L) {
-    if (!L.wrap) return;
-    L.wrap.style.opacity = L.opacity;
-    L.wrap.style.visibility = L.visible ? 'visible' : 'hidden';
-    L.wrap.style.mixBlendMode = BLEND[L.blend] || 'normal';
-  }
-  function postLay(L) { postOutputs({ t: 'lay', n: L.n, opacity: L.opacity, visible: L.visible, blend: L.blend }); }
-  const layEl = L => (L.n === 1 ? progVid() : (L.id == null ? null : (L.img ? L.i : L.v)));
-  function makeExtraLayer(props) {
-    const L = Object.assign({ name: '', opacity: 1, visible: true, locked: false, blend: 'normal', id: null, img: false, tf: null, seq: [], idx: -1, playing: false, timer: null, custom: false }, props || {});
-    L.n = XL.length + 2;
-    if (!L.name) L.name = 'Capa ' + L.n;
+  // ======== Capas del programa: salen del preview al dar TAKE ========
+  function makeExtraLayer() {
+    const L = { n: XL.length + 2, id: null, img: false, tf: null };
     const wrap = document.createElement('div');
     wrap.className = 'lay';
     wrap.style.zIndex = L.n;
@@ -2287,22 +2425,20 @@ mediabunny/dist/modules/src/index.js:
     out.insertBefore(wrap, pvOut);
     L.wrap = wrap;
     XL.push(L);
-    L.v.addEventListener('ended', () => { if (!OUTPUT && L.playing) laneFrom(L, L.idx + 1); });
-    applyLayProps(L);
-    if (!OUTPUT) setupLaneDom(L);
     return L;
   }
   function removeExtraLayer(n) {
     const L = lay(n);
     if (!L || n === 1) return;
     stopX(L);
-    clearTimeout(L.timer);
     L.wrap.remove();
-    if (L.laneEls) L.laneEls.forEach(e => e.remove());
-    if (L.tlTr) L.tlTr.remove();
     XL.splice(n - 2, 1);
-    XL.forEach((M, k) => { M.n = k + 2; M.wrap.style.zIndex = M.n; if (!M.custom) M.name = 'Capa ' + M.n; });
-    if (selLayer >= n) selLayer = Math.max(1, selLayer - 1);
+    XL.forEach((M, k) => { M.n = k + 2; M.wrap.style.zIndex = M.n; });
+  }
+  function ensureProgLayers(total) {
+    let grew = false;
+    while (XL.length + 1 < total) { makeExtraLayer(); grew = true; }
+    if (grew && !OUTPUT) postOutputs({ t: 'layers', count: XL.length + 1 });
   }
   function triggerX(L, c, tf, startAt, norep) {
     if (!c || !c.url) return;
@@ -2317,301 +2453,26 @@ mediabunny/dist/modules/src/index.js:
     applyTf(el, L.tf);
     if (!img) {
       el.currentTime = startAt || 0;
-      applyMode(el, (norep === undefined ? L.playing : norep) ? 'once' : (c.mode || 'once'));
+      applyMode(el, norep ? 'once' : (c.mode || 'once'));
       el.muted = !audioBox.checked;
       el.play().catch(() => { el.muted = true; el.play().catch(() => {}); });
     }
     el.style.opacity = 1;
-    updateTfHandle();
-    updateLayerNow();
   }
   function stopX(L) {
     stopLayerEl(L.v); stopLayerEl(L.i);
     L.id = null; L.img = false; L.tf = null;
-    updateLayerNow();
   }
-  function takeLayer(n) {
-    if (n === 1) { take(); selectLayer(1); return; }
-    const L = lay(n), c = cells.get(previewId);
-    if (!L || !c || !c.url) return;
-    const startAt = pv.currentTime || 0;
-    const tf = Object.assign({}, L2_TF);
-    sendOpts();
-    postOutputs({ t: 'playL', n: n, id: c.id, tf: tf, start: startAt });
-    triggerX(L, c, tf, startAt);
-    selectLayer(n);
-  }
-  function clearLayer(n) {
-    if (n === 1) { stopLayer1(); postOutputs({ t: 'stop1' }); return; }
-    const L = lay(n);
-    if (!L) return;
-    stopX(L);
-    postOutputs({ t: 'stopL', n: n });
-    updateTfHandle();
-  }
-  function afterLayersChanged() { renderLayerPanel(); renderLanes(); renderTimeline(); scheduleSave(); }
-  function addLayer() {
-    if (seqLocked) return;
-    stashSeq();
-    const L = makeExtraLayer();
-    sequences.forEach(q => { while (q.lanes.length < L.n) q.lanes.push([]); });
-    L.seq = sequences[curSeq].lanes[L.n - 1];
-    postOutputs({ t: 'layers', count: XL.length + 1 });
-    postLay(L);
-    selectLayer(L.n);
-    afterLayersChanged();
-  }
-  async function deleteLayer(n) {
-    const L = lay(n);
-    if (!L || n === 1) return;
-    if (!(await askConfirm('¿Borrar "' + L.name + '"?', 'También se borra su fila en todas las secuencias.', 'Sí, borrar capa'))) return;
-    if (!lay(n)) return;
-    stashSeq();
-    sequences.forEach(q => { if (q.lanes.length >= n) q.lanes.splice(n - 1, 1); });
-    removeExtraLayer(n);
-    postOutputs({ t: 'layDel', n: n });
-    afterLayersChanged();
-    selectLayer(selLayer);
-  }
-  function resetLayers(count, props) {
-    while (XL.length) removeExtraLayer(XL.length + 1);
-    selLayer = 1;
-    const p1 = props && props[0];
-    if (p1) { L1.name = p1.name || 'Capa 1'; L1.opacity = p1.opacity != null ? +p1.opacity : 1; L1.visible = p1.visible !== false; L1.locked = !!p1.locked; L1.blend = p1.blend || 'normal'; L1.custom = L1.name !== 'Capa 1'; }
-    applyLayProps(L1);
-    for (let n = 2; n <= count; n++) {
-      const p = props && props[n - 1];
-      makeExtraLayer(p ? { name: p.name || ('Capa ' + n), custom: !!p.name && p.name !== 'Capa ' + n, opacity: p.opacity != null ? +p.opacity : 1, visible: p.visible !== false, locked: !!p.locked, blend: p.blend || 'normal' } : {});
-    }
-  }
-  function syncLayersToOutputs() {
-    postOutputs({ t: 'layers', count: XL.length + 1 });
-    allLayers().forEach(postLay);
-  }
-
-  // ---- Panel de capas (lado izquierdo) ----
-  const layList = document.getElementById('layList');
-  function layContentName(L) {
-    const id = L.n === 1 ? activeId : L.id;
-    const c = id != null ? cells.get(id) : null;
-    return c && c.url ? c.name : '—';
-  }
-  function updateLayerNow() {
-    const ll = document.getElementById('layList');
-    if (OUTPUT || !ll) return;
-    ll.querySelectorAll('.layRow').forEach(row => {
-      const L = lay(+row.dataset.n), sp = row.querySelector('.layNow');
-      if (L && sp) sp.textContent = layContentName(L);
+  function fadeStopX(L) {
+    const dur = parseFloat(fade.value);
+    [L.v, L.i].forEach(el => {
+      if (!el.getAttribute('src')) return;
+      el.style.transition = 'opacity ' + dur + 's linear';
+      el.style.opacity = 0;
+      clearTimeout(el._stopTimer);
+      el._stopTimer = setTimeout(() => stopLayerEl(el), dur * 1000 + 150);
     });
-    const S = lay(selLayer);
-    const nm = document.getElementById('layAdjName');
-    if (nm) nm.textContent = S ? S.name : '';
-  }
-  function renderLayerPanel() {
-    if (OUTPUT) return;
-    layList.innerHTML = '';
-    allLayers().slice().reverse().forEach(L => {
-      const row = document.createElement('div');
-      row.className = 'layRow' + (L.n === selLayer ? ' sel' : '');
-      row.dataset.n = L.n;
-      row.innerHTML = '<div class="layTop"><span class="layNum">' + L.n + '</span>' +
-        '<button class="layEye' + (L.visible ? ' on' : '') + '" title="Mostrar u ocultar esta capa">' + (L.visible ? '👁' : '🚫') + '</button>' +
-        '<input class="layName" title="Nombre de la capa">' +
-        '<span class="layNow"></span></div>' +
-        '<div class="layBot"><label>Opacidad <input type="range" class="layOp" min="0" max="100"><span class="layOpV"></span></label>' +
-        '<select class="layBlend" title="Modo de mezcla"><option value="normal">Normal</option><option value="add">Sumar</option><option value="screen">Pantalla</option><option value="multiply">Multiplicar</option></select>' +
-        '<button class="layLock' + (L.locked ? ' on' : '') + '" title="Bloquea la posición y el tamaño de esta capa">' + (L.locked ? '🔒' : '🔓') + '</button>' +
-        '<button class="layPut" title="Pone en esta capa el archivo que está en el preview">▶ Poner preview</button>' +
-        '<button class="layClr" title="Quita el contenido de esta capa">⏹ Quitar</button>' +
-        (L.n > 1 ? '<button class="layDel" title="Borra esta capa">🗑</button>' : '') + '</div>';
-      row.querySelector('.layName').value = L.name;
-      row.querySelector('.layOp').value = Math.round(L.opacity * 100);
-      row.querySelector('.layOpV').textContent = Math.round(L.opacity * 100) + '%';
-      row.querySelector('.layBlend').value = L.blend;
-      layList.appendChild(row);
-    });
-    updateLayerNow();
-    syncScaleControl();
-  }
-  layList.addEventListener('click', (e) => {
-    const row = e.target.closest('.layRow');
-    if (!row) return;
-    const n = +row.dataset.n, L = lay(n);
-    if (!L) return;
-    if (e.target.closest('.layEye')) { L.visible = !L.visible; applyLayProps(L); postLay(L); renderLayerPanel(); scheduleSave(); return; }
-    if (e.target.closest('.layLock')) { L.locked = !L.locked; renderLayerPanel(); updateTfHandle(); scheduleSave(); return; }
-    if (e.target.closest('.layPut')) { takeLayer(n); return; }
-    if (e.target.closest('.layClr')) { askConfirm('¿Quitar el contenido de la capa?', 'Se detiene lo que está al aire en esta capa.', 'Sí, quitar').then(ok => { if (ok) clearLayer(n); }); return; }
-    if (e.target.closest('.layDel')) { deleteLayer(n); return; }
-    if (e.target.closest('input,select')) return;
-    selectLayer(n);
-  });
-  layList.addEventListener('input', (e) => {
-    const row = e.target.closest('.layRow');
-    if (!row) return;
-    const L = lay(+row.dataset.n);
-    if (!L) return;
-    if (e.target.classList.contains('layOp')) {
-      L.opacity = e.target.value / 100;
-      row.querySelector('.layOpV').textContent = e.target.value + '%';
-      applyLayProps(L); postLay(L); scheduleSave();
-    } else if (e.target.classList.contains('layName')) {
-      L.name = e.target.value; L.custom = true;
-      refreshLaneTags(); updateLayerNow(); scheduleSave();
-    }
-  });
-  layList.addEventListener('change', (e) => {
-    const row = e.target.closest('.layRow');
-    if (!row || !e.target.classList.contains('layBlend')) return;
-    const L = lay(+row.dataset.n);
-    if (!L) return;
-    L.blend = e.target.value;
-    applyLayProps(L); postLay(L); scheduleSave();
-  });
-  document.getElementById('layAdd').addEventListener('click', () => { if (!OUTPUT) addLayer(); });
-  document.querySelectorAll('.ctlTabs button').forEach(b => b.addEventListener('click', () => {
-    document.querySelectorAll('.ctlTabs button').forEach(x => x.classList.toggle('on', x === b));
-    document.querySelectorAll('.ctlBody').forEach(x => { x.style.display = (x.id === b.dataset.tab) ? '' : 'none'; });
-  }));
-
-  // ---- Secuencia: filas de las capas extra (corren al mismo tiempo que la capa 1) ----
-  const laneArea = document.getElementById('laneArea');
-  function laneCellAt(L, i) { const it = L.seq[i]; return it && it.id != null ? (cells.get(it.id) || null) : null; }
-  function lanePlayable(L, i) { const c = laneCellAt(L, i); return !!(c && c.url); }
-  function anyLanePlayable(L) { return L.seq.some((_, j) => lanePlayable(L, j)); }
-  const anyLanePlaying = () => XL.some(L => L.playing);
-  function refreshLaneTags() {
-    document.getElementById('laneName1').textContent = L1.name.toUpperCase() + ' · fondo';
-    XL.forEach(L => { if (L.tagEl) L.tagEl.querySelector('.laneName').textContent = L.name.toUpperCase() + ' · encima'; });
-  }
-  function renderLane(L, skipTl) {
-    if (!L.list) return;
-    L.list.innerHTML = '';
-    L.seq.forEach((it, i) => {
-      const c = it && it.id != null ? cells.get(it.id) : null;
-      const el = document.createElement('div');
-      el.className = 'seqSlot' + (i === L.idx ? ' cur' : '') + (c && c.url ? '' : ' empty');
-      el.draggable = !!c && !seqLocked;
-      el.dataset.i = i;
-      el.style.backgroundImage = c && c.thumb ? 'url(' + c.thumb + ')' : '';
-      el.innerHTML = '<input class="dur" title="Tiempo m:ss (vacío = completo)"><span class="n"></span><button class="x" title="Quitar de la secuencia">✕</button>';
-      const dIn = el.querySelector('.dur');
-      dIn.value = it && it.dur != null ? fmtDur(it.dur) : '';
-      dIn.disabled = seqLocked;
-      dIn.placeholder = c && isImg(c) ? fmtDur(IMG_DUR) : 'completo';
-      el.querySelector('.n').textContent = (i + 1) + '. ' + (c ? (c.name || 'sin archivo') : 'vacío');
-      L.list.appendChild(el);
-    });
-    const add = document.createElement('div');
-    add.className = 'seqSlot add';
-    add.textContent = '+ arrastra aquí';
-    L.list.appendChild(add);
-    L.list.classList.toggle('locked', seqLocked);
-    refreshLaneTags();
-    if (!skipTl) renderTimeline();
-    scheduleSave();
-  }
-  function renderLanes() { XL.forEach(L => renderLane(L, true)); renderTimeline(); }
-  function laneFrom(L, i) {
-    clearTimeout(L.timer);
-    let k = i;
-    while (k < L.seq.length && !lanePlayable(L, k)) k++;
-    if (k >= L.seq.length) {
-      if (seqLoopBox.checked && anyLanePlayable(L)) { laneFrom(L, 0); return; }
-      laneStop(L);
-      return;
-    }
-    L.playing = true;
-    L.idx = k;
-    const c = laneCellAt(L, k);
-    const tf = L.tf ? Object.assign({}, L.tf) : Object.assign({}, L2_TF);
-    sendOpts();
-    postOutputs({ t: 'playL', n: L.n, id: c.id, tf: tf, start: 0 });
-    triggerX(L, c, tf, 0);
-    const limit = L.seq[k].dur != null ? L.seq[k].dur : (isImg(c) ? IMG_DUR : null);
-    if (limit) L.timer = setTimeout(() => laneFrom(L, L.idx + 1), limit * 1000);
-    renderLane(L);
-  }
-  function laneStop(L) { clearTimeout(L.timer); L.playing = false; renderLane(L); }
-  function setupLaneDom(L) {
-    const tag = document.createElement('div');
-    tag.className = 'laneTag';
-    tag.innerHTML = '<span class="laneName"></span> <button class="laneClr" title="Vacía esta capa de la secuencia" style="font-size:11px;padding:1px 7px">Vaciar</button>';
-    const list = document.createElement('div');
-    list.className = 'laneList';
-    laneArea.appendChild(tag);
-    laneArea.appendChild(list);
-    L.tagEl = tag; L.list = list; L.laneEls = [tag, list];
-    const tr = document.createElement('div');
-    tr.className = 'tlTrack';
-    document.getElementById('tlInner').insertBefore(tr, document.getElementById('tlPlayhead'));
-    L.tlTr = tr;
-    attachTrackDrop(tr, () => L.n);
-    tag.querySelector('.laneClr').addEventListener('click', async () => { if (seqLocked || !L.seq.length) return; if (!(await askConfirm('¿Vaciar esta capa?', 'Se quitan los ' + L.seq.length + ' elementos de la secuencia de esta capa. Los videos siguen en sus cuadros.', 'Sí, vaciar'))) return; L.seq.length = 0; L.idx = -1; laneStop(L); });
-    list.addEventListener('change', (e) => {
-      if (seqLocked || !e.target.classList.contains('dur')) return;
-      const i = +e.target.closest('.seqSlot').dataset.i;
-      if (L.seq[i]) L.seq[i].dur = parseDur(e.target.value);
-      renderLane(L);
-    });
-    list.addEventListener('dragover', (e) => {
-      if (seqLocked) return;
-      const t = e.dataTransfer.types;
-      if (t.includes('application/x-cell') || t.includes('application/x-seql')) e.preventDefault();
-    });
-    list.addEventListener('dragstart', (e) => {
-      if (seqLocked) { e.preventDefault(); return; }
-      const slot = e.target.closest('.seqSlot');
-      if (!slot || slot.dataset.i === undefined) return;
-      e.dataTransfer.setData('application/x-seql', L.n + ':' + slot.dataset.i);
-      e.dataTransfer.effectAllowed = 'move';
-    });
-    list.addEventListener('drop', (e) => {
-      if (seqLocked) return;
-      const cellData = e.dataTransfer.getData('application/x-cell');
-      const moveData = e.dataTransfer.getData('application/x-seql');
-      if (!cellData && !moveData) return;
-      let from = -1;
-      if (moveData) { const parts = moveData.split(':'); if (+parts[0] !== L.n) return; from = +parts[1]; }
-      e.preventDefault();
-      const slot = e.target.closest('.seqSlot');
-      const isAdd = !slot || slot.classList.contains('add') || slot.dataset.i === undefined;
-      const idx = isAdd ? -1 : +slot.dataset.i;
-      if (cellData) {
-        const id = +cellData;
-        const item = { id: id, dur: defaultDur(cells.get(id)) };
-        if (isAdd) L.seq.push(item); else L.seq[idx] = item;
-      } else {
-        const [moved] = L.seq.splice(from, 1);
-        if (isAdd) L.seq.push(moved); else L.seq.splice(idx, 0, moved);
-      }
-      renderLane(L);
-    });
-    list.addEventListener('click', (e) => {
-      if (e.target.closest('.dur')) return;
-      const slot = e.target.closest('.seqSlot');
-      if (!slot || slot.dataset.i === undefined) return;
-      const i = +slot.dataset.i;
-      if (e.target.closest('.x')) {
-        if (seqLocked) return;
-        askConfirm('¿Quitar de la secuencia?', 'Se quita este elemento de la lista (con su tiempo). El video sigue en su cuadro.', 'Sí, quitar').then(ok => {
-          if (!ok || L.seq[i] === undefined) return;
-          L.seq.splice(i, 1);
-          if (L.idx >= L.seq.length) L.idx = L.seq.length - 1;
-          renderLane(L);
-        });
-        return;
-      }
-      L.idx = i;
-      renderLane(L);
-    });
-    list.addEventListener('dblclick', (e) => {
-      if (e.target.closest('.dur') || e.target.closest('.x')) return;
-      const slot = e.target.closest('.seqSlot');
-      if (!slot || slot.dataset.i === undefined) return;
-      laneFrom(L, +slot.dataset.i);
-    });
-    L.tagEl.querySelector('.laneName').textContent = L.name.toUpperCase() + ' · encima';
+    L.id = null; L.img = false; L.tf = null;
   }
 
   // ---- Bloquear: nadie puede cambiar la secuencia y se queda en loop ----
@@ -2621,10 +2482,8 @@ mediabunny/dist/modules/src/index.js:
     seqLockBtn.textContent = seqLocked ? '🔒 Bloqueada' : '🔓 Bloquear';
     seqList.classList.toggle('locked', seqLocked);
     document.getElementById('tlEd').classList.toggle('locked', seqLocked);
-    ['seqAdd', 'seqClear', 'seqNew', 'seqRen', 'seqDel', 'layAdd'].forEach(id => { document.getElementById(id).disabled = seqLocked; });
-    document.querySelectorAll('.laneClr').forEach(b => { b.disabled = seqLocked; });
+    ['seqAdd', 'seqClear', 'seqNew', 'seqRen', 'seqDel'].forEach(id => { document.getElementById(id).disabled = seqLocked; });
     renderSeq();
-    renderLanes();
   }
   seqLockBtn.addEventListener('click', () => {
     seqLocked = !seqLocked;
@@ -2635,12 +2494,9 @@ mediabunny/dist/modules/src/index.js:
 
   // ---- Secuencias (varias) ----
   const seqSel = document.getElementById('seqSel');
-  function stashSeq() { sequences[curSeq].lanes = [seq].concat(XL.map(L => L.seq)); }
+  function stashSeq() { sequences[curSeq].items = seq; }
   function applyCurSeq() {
-    const q = sequences[curSeq];
-    while (q.lanes.length < XL.length + 1) q.lanes.push([]);
-    seq = q.lanes[0];
-    XL.forEach((L, k) => { L.seq = q.lanes[k + 1]; L.idx = -1; });
+    seq = sequences[curSeq].items;
     seqIdx = -1;
   }
   function renderSeqSel() {
@@ -2649,10 +2505,10 @@ mediabunny/dist/modules/src/index.js:
     seqSel.value = curSeq;
   }
   function switchSeq(i) {
-    stopSeq(); XL.forEach(laneStop); stashSeq();
+    stopSeq(); stashSeq();
     curSeq = i;
     applyCurSeq();
-    renderSeqSel(); renderSeq(); renderLanes();
+    renderSeqSel(); renderSeq();
   }
   seqSel.addEventListener('change', () => switchSeq(+seqSel.value));
   document.getElementById('seqNew').addEventListener('click', () => {
@@ -2660,7 +2516,7 @@ mediabunny/dist/modules/src/index.js:
     const name = prompt('Nombre de la nueva secuencia:', 'Secuencia ' + (sequences.length + 1));
     if (name === null) return;
     stashSeq();
-    sequences.push({ name: name.trim() || ('Secuencia ' + (sequences.length + 1)), lanes: [[]] });
+    sequences.push({ name: name.trim() || ('Secuencia ' + (sequences.length + 1)), items: [] });
     switchSeq(sequences.length - 1);
   });
   document.getElementById('seqRen').addEventListener('click', () => {
@@ -2674,11 +2530,11 @@ mediabunny/dist/modules/src/index.js:
   document.getElementById('seqDel').addEventListener('click', async () => {
     if (seqLocked) return;
     if (!(await askConfirm('¿Borrar la secuencia "' + sequences[curSeq].name + '"?', 'Se pierde el orden y los tiempos de esta secuencia. Los videos siguen en sus cuadros.', 'Sí, borrar secuencia'))) return;
-    stopSeq(); XL.forEach(laneStop);
-    if (sequences.length === 1) sequences[0] = { name: sequences[0].name, lanes: [[]] };
+    stopSeq();
+    if (sequences.length === 1) sequences[0] = { name: sequences[0].name, items: [] };
     else { sequences.splice(curSeq, 1); curSeq = Math.max(0, curSeq - 1); }
     applyCurSeq();
-    renderSeqSel(); renderSeq(); renderLanes();
+    renderSeqSel(); renderSeq();
   });
 
   // ---- Línea de tiempo editable ----
@@ -2688,11 +2544,11 @@ mediabunny/dist/modules/src/index.js:
   const tlTr1 = document.getElementById('tlTr1');
   const tlPlay = document.getElementById('tlPlayhead');
   const tlTotalEl = document.getElementById('tlTotal');
-  const laneArr = l => (l === 1 ? seq : (lay(l) ? lay(l).seq : []));
-  const trackEl = l => (l === 1 ? tlTr1 : lay(l).tlTr);
-  const laneIdxOf = l => (l === 1 ? seqIdx : lay(l).idx);
-  function setLaneIdx(l, v) { if (l === 1) seqIdx = v; else lay(l).idx = v; }
-  function laneCell(l, i) { return l === 1 ? seqCellAt(i) : laneCellAt(lay(l), i); }
+  const laneArr = l => seq;
+  const trackEl = l => tlTr1;
+  const laneIdxOf = l => seqIdx;
+  function setLaneIdx(l, v) { seqIdx = v; }
+  function laneCell(l, i) { return seqCellAt(i); }
   function getVdur(c) {
     if (!c || !c.url || isImg(c)) return 0;
     if (c.vdur) return c.vdur;
@@ -2731,7 +2587,7 @@ mediabunny/dist/modules/src/index.js:
   function renderTimeline() {
     if (!tlReady) return;
     const pps = tlPps;
-    const layers = allLayers();
+    const layers = [L1];
     const info = layers.map(L => laneInfo(laneArr(L.n)));
     const total = Math.max(30, ...info.map(x => x.total));
     const w = Math.ceil(total * pps) + 60;
@@ -2745,7 +2601,7 @@ mediabunny/dist/modules/src/index.js:
       const l = L.n, el = trackEl(l), arr = laneArr(l), inf = info[k];
       if (!el) return;
       el.style.width = w + 'px';
-      el.innerHTML = '<span class="tlLab">C' + l + '</span>';
+      el.innerHTML = '';
       arr.forEach((it, i) => {
         const d = inf.durs[i];
         if (!d) return;
@@ -2761,7 +2617,7 @@ mediabunny/dist/modules/src/index.js:
         el.appendChild(b);
       });
     });
-    tlTotalEl.textContent = layers.map((L, k) => 'C' + L.n + ': ' + fmtDur(info[k].total)).join(' · ');
+    tlTotalEl.textContent = 'Total: ' + fmtDur(info[0].total);
     updateTlHead();
   }
   function updateTlHead() {
@@ -2787,14 +2643,11 @@ mediabunny/dist/modules/src/index.js:
     const rect = tlRuler.getBoundingClientRect();
     const t = Math.max(0, (e.clientX - rect.left) / tlPps);
     const a1 = itemAtTime(seq, t);
-    if (seqPlaying || anyLanePlaying()) {
+    if (seqPlaying) {
       if (a1) playSeqFrom(a1.k);
-      XL.forEach(L => { const a = itemAtTime(L.seq, t); if (a) laneFrom(L, a.k); });
       return;
     }
-    XL.forEach(L => { const a = itemAtTime(L.seq, t); if (a) L.idx = a.k; });
     if (a1) { seqIdx = a1.k; seekSeqRatio((a1.k + Math.min(a1.frac, 0.999) + 1e-6) / seq.length); }
-    renderLanes();
   }
   let tlDrag = null;
   tlInner.addEventListener('pointerdown', (e) => {
@@ -2816,7 +2669,7 @@ mediabunny/dist/modules/src/index.js:
   });
   tlInner.addEventListener('pointermove', (e) => {
     if (!tlDrag) return;
-    if (tlDrag.kind === 'scrub') { if (!seqPlaying && !anyLanePlaying()) tlScrubTo(e); return; }
+    if (tlDrag.kind === 'scrub') { if (!seqPlaying) tlScrubTo(e); return; }
     const dx = e.clientX - tlDrag.x0;
     if (Math.abs(dx) > 4) tlDrag.moved = true;
     if (tlDrag.kind === 'rz') {
@@ -2838,7 +2691,7 @@ mediabunny/dist/modules/src/index.js:
     try { d.blk.releasePointerCapture(e.pointerId); } catch (err) {}
     if (d.kind === 'rz') {
       if (d.nd != null && !seqLocked) d.item.dur = d.nd;
-      renderSeq(); renderLanes();
+      renderSeq();
       return;
     }
     if (d.moved && !seqLocked) {
@@ -2855,14 +2708,14 @@ mediabunny/dist/modules/src/index.js:
       if (to > d.i) to--;
       d.arr.splice(to, 0, d.item);
       setLaneIdx(d.l, d.arr.indexOf(cur));
-      renderSeq(); renderLanes();
+      renderSeq();
       return;
     }
     if (!d.moved) {
       const c = laneCell(d.l, d.i);
       setLaneIdx(d.l, d.i);
       if (c && c.url) setPreview(c);
-      renderSeq(); renderLanes();
+      renderSeq();
     }
   };
   tlInner.addEventListener('pointerup', tlEnd);
@@ -2871,7 +2724,7 @@ mediabunny/dist/modules/src/index.js:
     const blk = e.target.closest('.tlBlk');
     if (!blk) return;
     const l = +blk.dataset.l, i = +blk.dataset.i;
-    if (l === 1) playSeqFrom(i); else laneFrom(lay(l), i);
+    playSeqFrom(i);
   });
   function attachTrackDrop(el, getN) {
     el.addEventListener('dragover', (e) => { if (!seqLocked && e.dataTransfer.types.includes('application/x-cell')) e.preventDefault(); });
@@ -2889,7 +2742,7 @@ mediabunny/dist/modules/src/index.js:
         if ((info.starts[j] + info.durs[j] / 2) * tlPps > x) { to = j; break; }
       }
       arr.splice(to, 0, { id: id, dur: defaultDur(cells.get(id)) });
-      renderSeq(); renderLanes();
+      renderSeq();
     });
   }
   attachTrackDrop(tlTr1, () => 1);
@@ -2901,13 +2754,10 @@ mediabunny/dist/modules/src/index.js:
     renderTimeline();
   }));
 
-  // ---- Arranque de capas: la capa 1 + una capa extra ----
+  // ---- Arranque de la secuencia ----
   tlReady = true;
-  if (!OUTPUT) makeExtraLayer();
   renderSeqSel();
-  renderLayerPanel();
   applyLock();
-  refreshLaneTags();
   renderTimeline();
 
   // ---- Controles de reproducción: preview y programa ----
@@ -2999,7 +2849,8 @@ mediabunny/dist/modules/src/index.js:
     }
     if (c.id === previewId && !isImg(c)) applyMode(pv, seqPlaying ? 'once' : mode);
     if (c.id === activeId && !activeIsImg && !seqPlaying) { const v = progVid(); if (v && v.tagName === 'VIDEO') applyMode(v, mode); }
-    XL.forEach(L => { if (L.id === c.id && !L.img && !L.playing) applyMode(L.v, mode); });
+    XL.forEach(L => { if (L.id === c.id && !L.img) applyMode(L.v, mode); });
+    pvComp.forEach(P => { if (P.id === c.id && P.el.tagName === 'VIDEO') applyMode(P.el, mode); });
   }
   function setCellMode(c, mode) {
     c.mode = mode;
